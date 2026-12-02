@@ -65,9 +65,11 @@ h2.sec{margin:26px 0 0;font-family:Fredoka,sans-serif;font-size:22px}
       <label for="lang">Language</label><select class="sel" id="lang"></select>
       <label for="voice">Voice</label><select class="sel" id="voice"></select>
       <button class="btn sm alt" id="test" type="button">🔊 Test voice</button>
+      <button class="btn sm alt" id="refresh" type="button">↻ Refresh voices</button>
     </div>
     <p class="hint" id="vhint"></p>
     <p class="hint" id="vtip"></p>
+    <p class="hint" id="vinfo"></p>
 
     <h2 class="sec">Speed and tone</h2>
     <div class="rng"><label for="rate" class="lbl" style="margin:0">Speed</label><input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"><b id="rateV">1.0×</b></div>
@@ -118,12 +120,12 @@ let TS=1; // pengali waktu perkiraan (dipakai hanya untuk pengujian)
 let words=[],els=[],chunks=[],cur=-1,state='idle',runId=0,timer=0,pastN=0;
 let muted=false,autoMuted=false,rate=1,pitch=1,gender='female',lang='en',voiceURI='',fs=44,mirror=false;
 let expressive=true,smart=true,pauseBase=260;
-let voices=[],pitchFallback=1;
+let voices=[],pitchFallback=1,voiceChosen=false,voiceSig='';
 
 /* ---------------- penyimpanan ---------------- */
-function save(){try{localStorage.setItem('hp-prompter',JSON.stringify({text:$('txt').value,gender,lang,voiceURI,rate,pitch,muted,fs,mirror,expressive,smart,pauseBase}))}catch(e){}}
+function save(){try{localStorage.setItem('hp-prompter',JSON.stringify({text:$('txt').value,gender,lang,voiceURI,voiceChosen,rate,pitch,muted,fs,mirror,expressive,smart,pauseBase}))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem('hp-prompter')||'null');if(!v)return;
-  $('txt').value=v.text||'';gender=['female','male','all'].includes(v.gender)?v.gender:'female';lang=v.lang||'en';voiceURI=v.voiceURI||'';
+  $('txt').value=v.text||'';gender=['female','male','all'].includes(v.gender)?v.gender:'female';lang=v.lang||'en';voiceURI=v.voiceURI||'';voiceChosen=v.voiceChosen===true;
   rate=clamp(+v.rate||1,.5,2);pitch=clamp(+v.pitch||1,.5,1.8);muted=!!v.muted;fs=clamp(+v.fs||44,20,96);mirror=!!v.mirror;
   expressive=v.expressive!==false;smart=v.smart!==false;pauseBase=[0,140,260,420].includes(+v.pauseBase)?+v.pauseBase:260}catch(e){}}
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -287,10 +289,19 @@ const NOVELTY=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good 
 const tierOf=v=>NOVELTY.test(v.name)||/compact|espeak|festival/i.test(v.name)?0:/natural|neural|premium|enhanced|siri|wavenet|studio/i.test(v.name)?3:(!v.localService||/^google\b/i.test(v.name))?2:1;
 const STARS=['☆ Basic','★ Standard','★★ Good','★★★ Natural'];
 const baseLang=v=>(v.lang||'').split(/[-_]/)[0].toLowerCase();
+function browserName(){const u=navigator.userAgent||'';
+  if(/Edg\//.test(u))return 'Microsoft Edge';if(/OPR\//.test(u))return 'Opera';if(/SamsungBrowser/.test(u))return 'Samsung Internet';
+  if(/Firefox\//.test(u))return 'Firefox';if(/Chrome\/|CriOS/.test(u))return 'Chrome';if(/Safari\//.test(u))return 'Safari';return 'this browser'}
 function langName(code){try{return new Intl.DisplayNames(['en'],{type:'language'}).of(code)||code}catch(e){return code}}
+// Suara online (Edge/Chrome) sering muncul terlambat dan kadang tanpa sinyal "voiceschanged": cek berkala selama ±12 detik.
+let pollTimer=0;
+function pollVoices(){
+  clearInterval(pollTimer);let n=0;
+  pollTimer=setInterval(()=>{n++;const sig=synth.getVoices().map(v=>v.voiceURI).join('|');if(sig!==voiceSig)loadVoices();if(n>=24)clearInterval(pollTimer)},500);
+}
 function loadVoices(){
   if(!supported)return;
-  voices=synth.getVoices().slice();
+  voices=synth.getVoices().slice();voiceSig=voices.map(v=>v.voiceURI).join('|');
   const codes=[...new Set(voices.map(baseLang))].filter(Boolean).sort((a,b)=>(a==='en'?-1:b==='en'?1:a==='id'?-1:b==='id'?1:langName(a).localeCompare(langName(b))));
   const ls=$('lang');ls.textContent='';
   const all=document.createElement('option');all.value='all';all.textContent='All languages';
@@ -309,10 +320,16 @@ function fillVoices(){
   list=list.slice().sort((a,b)=>tierOf(b)-tierOf(a)||(b.default?1:0)-(a.default?1:0)||a.name.localeCompare(b.name));   // yang paling natural di atas
   const vs=$('voice');vs.textContent='';
   list.forEach(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=`${STARS[tierOf(v)]} · ${v.name} (${v.lang})${v.localService?'':' · online'}`;vs.appendChild(o)});
-  if(!list.some(v=>v.voiceURI===voiceURI))voiceURI=list.length?list[0].voiceURI:'';
+  // Selama pengguna belum memilih sendiri, pakai suara terbaik yang tersedia (naik otomatis bila suara yang lebih natural baru muncul).
+  if(!voiceChosen||!list.some(v=>v.voiceURI===voiceURI))voiceURI=list.length?list[0].voiceURI:'';
   vs.value=voiceURI;$('vhint').textContent=hint;
-  const best=list.reduce((m,v)=>Math.max(m,tierOf(v)),0);
-  $('vtip').textContent=!list.length?'':best>=3?'Voices marked ★★★ sound the most natural. This device has some, so they are listed first.':'Tip: for the most natural sound, open this page in Microsoft Edge (look for voices marked ★★★ Natural), or install an Enhanced/Premium voice in your system speech settings.';
+  const best=list.reduce((m,v)=>Math.max(m,tierOf(v)),0),br=browserName();
+  const cnt=[0,1,2,3].map(k=>voices.filter(v=>tierOf(v)===k).length);
+  $('vinfo').textContent=voices.length?`Detected in ${br}: ${voices.length} voice${voices.length===1?'':'s'} on this device (★★★ ${cnt[3]} · ★★ ${cnt[2]} · ★ ${cnt[1]} · ☆ ${cnt[0]}).`:`${br} has not reported any voices yet.`;
+  $('vtip').textContent=!list.length?'':best>=3?'Voices marked ★★★ sound the most natural. This device has some, so they are listed first.':
+    br==='Microsoft Edge'?'No ★★★ voices yet. Edge loads its Natural voices from Microsoft online, so they need an internet connection. Wait a few seconds, then press ↻ Refresh voices.':
+    br==='Safari'?'No ★★★ voices installed. Add an Enhanced or Premium voice in System Settings → Accessibility → Spoken Content.':
+    `${br} does not offer ★★★ Natural voices on this device. Microsoft Edge does: open this same page in Edge. (Voices come from the browser you are using, not from the website.)`;
   $('gender').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===gender));
   save();
 }
@@ -342,7 +359,8 @@ $('sample').onclick=()=>{$('txt').value=SAMPLE;updateCount();save()};
 $('clear').onclick=()=>{$('txt').value='';updateCount();save();$('txt').focus()};
 $('gender').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gender=b.dataset.g;fillVoices()}});
 $('lang').onchange=e=>{lang=e.target.value;fillVoices()};
-$('voice').onchange=e=>{voiceURI=e.target.value;save()};
+$('voice').onchange=e=>{voiceURI=e.target.value;voiceChosen=true;save()};
+$('refresh').onclick=()=>{if(!supported)return;loadVoices();pollVoices()};
 $('test').onclick=testVoice;
 $('rate').oninput=e=>setRate(+e.target.value);
 $('ratePre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.v)});
@@ -376,8 +394,8 @@ window.addEventListener('pagehide',()=>{if(synth)try{synth.cancel()}catch(e){}})
 
 /* ---------------- mulai ---------------- */
 load();
-if(!supported){$('nosynth').hidden=false;['gender','lang','voice','test','mute'].forEach(id=>{const e=$(id);e.querySelectorAll?e.querySelectorAll('button').forEach(b=>b.disabled=true):0;e.disabled=true});muted=true}
-else{loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,600);setTimeout(loadVoices,1800)}
+if(!supported){$('nosynth').hidden=false;['gender','lang','voice','test','refresh','mute'].forEach(id=>{const e=$(id);e.querySelectorAll?e.querySelectorAll('button').forEach(b=>b.disabled=true):0;e.disabled=true});muted=true}
+else{loadVoices();synth.onvoiceschanged=loadVoices;pollVoices()}
 setRate(rate);setPitch(pitch);setPause(pauseBase);$('expr').checked=expressive;$('smart').checked=smart;$('mute').checked=muted;updateCount();
 </script>
 <script src="/hive.js" defer></script></body></html>
