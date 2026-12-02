@@ -6,8 +6,7 @@ import './quiz.css';
 import { api, sfx } from './api';
 import Result from './Result';
 
-const COLS = ['#8b7bff', '#ff7ab6', '#f59a3c', '#2bb8a0', '#4c9be8', '#e0558f'];
-
+const COLS = ['#b4c0ff', '#ffbfdc', '#a8ecd2', '#ffd0a8', '#a9dcff', '#fff0a8']; // pastel; teks di atasnya selalu biru-tua
 function useCount(v) {
   const [n, setN] = useState(v);
   const shown = useRef(v);

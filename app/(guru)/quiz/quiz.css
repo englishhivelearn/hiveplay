@@ -113,3 +113,33 @@ button.qz-team{cursor:pointer}
 @keyframes qzpulse{from{transform:scale(1)}to{transform:scale(1.05)}}
 @keyframes qzbounce{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.qz-tile,.qz-card,.qz-flash div,.qz-win .trophy,.qz-game,.qz-q,.qz-answer,.qz-sheet,.qz-stage{animation:none!important}.qz-tile,.qz-team{transition:none}}
+
+
+/* ===== Tema pastel (Quiz) =====
+   Tulisan di atas pastel selalu biru-tua (--on). */
+.qz-game,.qz-sticky,.qz-modal,.qz-stage,.qz-pause{-webkit-backdrop-filter:none;backdrop-filter:none}
+.qz-modal{background:rgba(28,31,56,.5)}.qz-stage{background:rgba(28,31,56,.72)}.qz-pause{background:rgba(28,31,56,.88)}
+.qz-pill{background:linear-gradient(100deg,var(--b1),var(--b2));color:var(--on)}
+.qz-pill.draft{background:var(--b3);color:var(--on)}
+.qz-seg button.on{border-color:var(--ring);background:color-mix(in srgb,var(--b1) 32%,var(--card))}
+.qz-q .no{background:linear-gradient(135deg,var(--b1),var(--b2));color:var(--on)}
+.qz-team{color:var(--on)}
+.qz-team.t0{background:linear-gradient(135deg,#b4c0ff,#9fb0ff)}
+.qz-team.t1{background:linear-gradient(135deg,#ffbfdc,#ffa9d0)}
+.qz-team.solo{background:linear-gradient(135deg,#b4c0ff,#ffbfdc)}
+.qz-team.dim{opacity:1;filter:saturate(.55) brightness(1.04)}
+.qz-team .tn{background:var(--b3);color:var(--on)}
+.qz-team.turn{box-shadow:0 0 0 5px var(--b3),var(--shadow)}
+.qz-tile{color:var(--on);background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 80%,#fff));box-shadow:0 10px 20px -14px rgba(90,100,190,.7),inset 0 2px 0 rgba(255,255,255,.55)}
+.qz-tile .pt{background:rgba(255,255,255,.6)}
+.qz-tile.ok,.qz-tile.no{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line);filter:none}
+.qz-tile.ok .n,.qz-tile.no .n{opacity:.7}
+.qz-tile.ok .res{color:var(--good-ink)}.qz-tile.no .res{color:var(--bad-ink)}
+.qz-chip{background:linear-gradient(100deg,var(--b1),var(--b2));color:var(--on)}
+.qz-chip.gold{background:var(--b3);color:var(--on)}
+.qz-turnrow button.on{border-color:var(--b3);background:var(--b3);color:var(--on)}
+.btn.good{background:var(--good);color:var(--on)}
+.btn.bad{background:var(--bad);color:var(--on)}
+.qz-flash div{color:var(--on)}
+.qz-flash .ok{background:var(--good)}.qz-flash .no{background:var(--bad)}
+.qz-answer{background:color-mix(in srgb,var(--b4) 30%,var(--card));border-color:var(--b4)}

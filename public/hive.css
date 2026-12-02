@@ -1,8 +1,11 @@
 
-:root{--bg:#f5f4ff;--ink:#1a1b4b;--mute:#5d5f95;--card:rgba(255,255,255,.7);--line:rgba(26,27,75,.09);--shadow:0 24px 50px -24px rgba(70,60,160,.4);
---b1:#8b7bff;--b2:#ff7ab6;--b3:#ffc14d;--b4:#3fe0c5;--ease:cubic-bezier(.2,.8,.2,1);
+:root{--bg:#f7f5ff;--ink:#2a2f55;--mute:#4b537f;--card:rgba(255,255,255,.88);--line:rgba(95,105,185,.2);--shadow:0 10px 26px -16px rgba(110,100,200,.4);
+--b1:#b4c0ff;--b2:#ffbfdc;--b3:#ffe08a;--b4:#8fe3c8;--on:#2a2f55;--accent:#3f4fc4;--ring:#3f4fc4;--good:#a8ecd2;--bad:#ffc2c2;--good-ink:#0f766e;--bad-ink:#c2283d;
+--wash:radial-gradient(60vmax 50vmax at 6% -6%,rgba(180,192,255,.45),transparent 62%),radial-gradient(52vmax 46vmax at 100% 0,rgba(255,191,220,.42),transparent 62%),radial-gradient(58vmax 46vmax at 92% 108%,rgba(143,227,200,.4),transparent 62%),radial-gradient(48vmax 42vmax at -4% 104%,rgba(255,224,138,.38),transparent 62%);
+--ease:cubic-bezier(.2,.8,.2,1);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0d2e;--ink:#f2f1ff;--mute:#a9abdc;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--shadow:0 24px 50px -24px rgba(0,0,0,.7)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1f38;--ink:#f1f2ff;--mute:#b9bfe3;--card:#272b4a;--line:rgba(255,255,255,.14);--shadow:0 10px 26px -16px rgba(0,0,0,.6);--accent:#c3ccff;--ring:#c3ccff;--good-ink:#6ee7c1;--bad-ink:#ff9aa8;--wash:radial-gradient(60vmax 50vmax at 6% -6%,rgba(180,192,255,.16),transparent 62%),radial-gradient(52vmax 46vmax at 100% 0,rgba(255,191,220,.14),transparent 62%),radial-gradient(58vmax 46vmax at 92% 108%,rgba(143,227,200,.12),transparent 62%),radial-gradient(48vmax 42vmax at -4% 104%,rgba(255,224,138,.1),transparent 62%)}}
+:root[data-theme="dark"]{--bg:#1c1f38;--ink:#f1f2ff;--mute:#b9bfe3;--card:#272b4a;--line:rgba(255,255,255,.14);--shadow:0 10px 26px -16px rgba(0,0,0,.6);--accent:#c3ccff;--ring:#c3ccff;--good-ink:#6ee7c1;--bad-ink:#ff9aa8;--wash:radial-gradient(60vmax 50vmax at 6% -6%,rgba(180,192,255,.16),transparent 62%),radial-gradient(52vmax 46vmax at 100% 0,rgba(255,191,220,.14),transparent 62%),radial-gradient(58vmax 46vmax at 92% 108%,rgba(143,227,200,.12),transparent 62%),radial-gradient(48vmax 42vmax at -4% 104%,rgba(255,224,138,.1),transparent 62%)}
 :root[data-theme="dark"]{--bg:#0c0d2e;--ink:#f2f1ff;--mute:#a9abdc;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--shadow:0 24px 50px -24px rgba(0,0,0,.7)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *{box-sizing:border-box}
@@ -327,3 +330,26 @@ a.adm-card,button.adm-card{cursor:pointer;transition:transform .3s var(--ease)}a
   .adm-split,.adm-form.two{grid-template-columns:1fr}
   .adm-link{grid-template-columns:56px minmax(0,1fr)}.adm-linkbtn{grid-column:1/-1}
 }
+
+/* ===== Tema pastel =====
+   Latar dan tombol berwarna pastel cerah. SEMUA tulisan di atas warna pastel memakai biru-tua (--on),
+   tidak pernah putih. Semua pasangan teks/latar dicek minimal kontras WCAG AA (4,5:1; teks besar 3:1). */
+.mesh i,.mesh .band{display:none}
+.mesh{background:var(--wash),var(--bg)}
+h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);animation:none}
+.nm,.nm span:nth-child(n){color:var(--accent)}
+.msg,.komentar{color:var(--accent)}
+.btn,.box button,.tag,.chips button.on,.adm-brand small,.adm-side nav a.on,.adm-seg button.on{background:linear-gradient(100deg,var(--b1),var(--b2));color:var(--on)}
+.mem{background:linear-gradient(135deg,var(--b1),var(--b2))}
+.btn.danger{background:var(--bad);color:var(--on)}
+.btn:hover:not(:disabled){filter:saturate(1.15) brightness(.97)}
+.bar i{background:linear-gradient(90deg,var(--b4),var(--b1))}
+.chips button,.card,.stage,.back,.box,.hp-snd,.adm-side,.adm-card,.adm-overlay{-webkit-backdrop-filter:none;backdrop-filter:none}
+.card::before{display:none}
+.card:hover{transform:translateY(-4px)}
+.hexlogo{filter:none}
+button:focus-visible,a:focus-visible,.field:focus-visible,.box input:focus-visible,.hv-label select:focus-visible,.adm input:focus-visible,.adm select:focus-visible,.adm button:focus-visible,.adm a:focus-visible,.hp-snd:focus-visible{outline-color:var(--ring)}
+.tile,.opt{box-shadow:inset 0 0 0 1px var(--line),0 8px 18px -12px rgba(110,100,200,.45)}
+.adm-pick.on{background:color-mix(in srgb,var(--b1) 35%,var(--card))}
+.err{color:var(--bad-ink)}.ok{color:var(--good-ink)}
+

@@ -13,21 +13,21 @@
 .theme.on{border-color:var(--b1);background:linear-gradient(120deg,color-mix(in srgb,var(--b1) 22%,transparent),color-mix(in srgb,var(--b2) 22%,transparent))}
 .lbl{margin:20px 0 0;font-family:Fredoka,sans-serif;font-weight:700;color:var(--mute);font-size:15px}
 .timeset{display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0 0}
-.timeset input{width:min(26vw,120px);text-align:center;font:700 clamp(36px,8vw,56px) Fredoka,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 4px;-moz-appearance:textfield}
+.timeset input{width:min(26vw,120px);text-align:center;font:700 clamp(36px,8vw,56px) Fredoka,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:6px 4px;appearance:textfield}
 .timeset input::-webkit-outer-spin-button,.timeset input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .timeset input:focus{outline:3px solid color-mix(in srgb,var(--b1) 55%,transparent);border-color:var(--b1)}
 .timeset span{font:700 44px Fredoka,sans-serif;color:var(--mute)}
 .timeset small{display:block;color:var(--mute);font-size:13px;font-weight:700;margin-top:2px}
 .opt{display:block;margin:14px 0 4px;color:var(--mute);font-size:16px}
 #startBtn{font-size:22px;padding:14px 38px;margin-top:14px}
-.err{color:#e0455e;font-weight:700;min-height:1.4em;margin:8px 0 0}
+.err{color:var(--bad-ink);font-weight:700;min-height:1.4em;margin:8px 0 0}
 
 #run:fullscreen{background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:18px;overflow:auto}
 .scene{position:relative;border-radius:36px;overflow:hidden;padding:14px 10px 20px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow);transition:background .6s}
-.t-balloon{background:linear-gradient(#7fcdff,#cdeeff 62%,#fff)}
-.t-bomb{background:radial-gradient(circle at 50% 38%,#5d6290,#25274a 72%)}
-.t-candle{background:radial-gradient(circle at 50% 34%,#4b3b5f,#171230 76%)}
-.t-candle.out{background:radial-gradient(circle at 50% 34%,#2a2340,#0d0a1d 76%)}
+.t-balloon{background:linear-gradient(#d9ecff,#fff3fa)}
+.t-bomb{background:radial-gradient(circle at 50% 40%,#e6defd,#c9defc 75%)}
+.t-candle{background:radial-gradient(circle at 50% 36%,#ffe9dc,#e0d6fa 78%)}
+.t-candle.out{background:radial-gradient(circle at 50% 36%,#ddd6f2,#cfc8e8 78%)}
 .scene svg{width:min(88vw,50vh);max-width:560px;height:auto;display:block;margin:0 auto;overflow:visible}
 #run:fullscreen .scene svg{width:min(90vw,56vh)}
 .t-bomb svg{width:min(88vw,42vh)}
@@ -36,15 +36,15 @@
 .t-balloon{height:min(76vh,760px);min-height:420px;padding:0}
 #run:fullscreen .t-balloon{height:calc(100vh - 118px)}
 .t-balloon svg{position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0}
-.t-balloon .digits{position:absolute;left:0;right:0;top:2%;z-index:2;font-size:clamp(56px,11vw,130px);color:#fff;-webkit-text-stroke:.06em #1a1b4b;paint-order:stroke fill;text-shadow:0 6px 24px rgba(0,0,0,.3)}
-.t-balloon .over{position:absolute;left:0;right:0;top:30%;z-index:2;color:#fff;-webkit-text-stroke:.05em #bf1a3c;paint-order:stroke fill}
+.t-balloon .digits,.t-balloon .over{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:94%;z-index:2;background:rgba(255,255,255,.95);border-radius:24px;box-shadow:0 8px 22px -14px rgba(28,37,65,.55)}
+.t-balloon .digits{top:14px;padding:.02em .3em;font-size:clamp(48px,9vw,110px);color:#2a2f55}
+.t-balloon .digits.warn{color:#c8281d!important}
+.t-balloon .over{top:30%;padding:.04em .4em;color:#a31f14}
 .t-balloon.done .digits{font-size:clamp(34px,6vw,64px)}
-.digits{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(64px,15vw,170px);line-height:1;font-variant-numeric:tabular-nums;color:#1a1b4b;margin-top:2px}
-.t-bomb .digits,.t-candle .digits{color:#fff}
-.digits.warn{color:#ff4d4d!important;animation:cdpulse .5s ease-in-out infinite alternate}
+.digits{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(64px,15vw,170px);line-height:1;font-variant-numeric:tabular-nums;color:#2a2f55;margin-top:2px}
+.digits.warn{color:#a31f14!important;animation:cdpulse .5s ease-in-out infinite alternate}
 .digits.hide{visibility:hidden}
-.over{display:none;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(40px,9vw,100px);line-height:1.05;color:#e0455e;animation:cdpop .6s var(--ease) both}
-.t-bomb .over,.t-candle .over{color:#ffd23f}
+.over{display:none;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(40px,9vw,100px);line-height:1.05;color:#a31f14;animation:cdpop .6s var(--ease) both}
 .scene.done .over{display:block}
 .scene.done .digits{font-size:clamp(34px,6vw,64px);opacity:.75}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -148,13 +148,13 @@ function chips(g,n,{cx,cy,colors,min,max,size,shape}){
 const balloon={
   cls:'t-balloon',
   html:()=>`<svg viewBox="0 0 940 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A balloon that keeps growing">
-  <defs><radialGradient id="bg1" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ff9fae"/><stop offset=".55" stop-color="#ff3d5a"/><stop offset="1" stop-color="#bf1a3c"/></radialGradient></defs>
+  <defs><radialGradient id="bg1" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffe3ea"/><stop offset=".55" stop-color="#ff9fb8"/><stop offset="1" stop-color="#f0719a"/></radialGradient></defs>
   <g id="sway" class="sway">
-    <path id="str" d="M0 0" stroke="#ffffff" stroke-opacity=".85" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path id="str" d="M0 0" stroke="#7c86b8" stroke-opacity=".9" stroke-width="3" fill="none" stroke-linecap="round"/>
     <g id="bal" transform="translate(470 560) scale(.3)">
-      <path d="M0 0 C-48 -14 -92 -78 -86 -138 C-80 -196 -36 -226 0 -226 C36 -226 80 -196 86 -138 C92 -78 48 -14 0 0Z" fill="url(#bg1)"/>
+      <path d="M0 0 C-48 -14 -92 -78 -86 -138 C-80 -196 -36 -226 0 -226 C36 -226 80 -196 86 -138 C92 -78 48 -14 0 0Z" fill="url(#bg1)" stroke="#e8628d" stroke-width="2.5"/>
       <ellipse cx="-36" cy="-158" rx="14" ry="32" fill="#fff" opacity=".45" transform="rotate(18 -36 -158)"/>
-      <path d="M0 0 L-10 14 L10 14Z" fill="#bf1a3c"/>
+      <path d="M0 0 L-10 14 L10 14Z" fill="#e8628d"/>
     </g>
   </g>
   <g id="fx"></g></svg>`,
@@ -179,9 +179,9 @@ const balloon={
     this.svg.classList.remove('tense');this.bal.setAttribute('display','none');this.str.setAttribute('opacity','.5');
     const {W,H}=this,k=H/440*1.2,cx=W/2,cy=H*.42,g=this.fx,star=el('g',{transform:`translate(${cx} ${cy}) scale(${k.toFixed(3)})`},g),inner=el('g',{class:'popstar'},star);
     const pts=[];for(let i=0;i<16;i++){const r=i%2?55:105,a=i/16*Math.PI*2;pts.push(`${(Math.cos(a)*r).toFixed(1)},${(Math.sin(a)*r).toFixed(1)}`)}
-    el('polygon',{points:pts.join(' '),fill:'#ffd23f',stroke:'#ff7a1a','stroke-width':5,'stroke-linejoin':'round'},inner);
-    const t=el('text',{x:0,y:14,'text-anchor':'middle','font-size':44,'font-weight':700,'font-family':'Fredoka,sans-serif',fill:'#bf1a3c'},inner);t.textContent='POP!';
-    chips(g,40,{cx,cy,colors:['#ff3d5a','#ff6b81','#bf1a3c','#ffd23f'],min:120*k,max:330*k,size:[14*k,30*k],shape:'shard'});
+    el('polygon',{points:pts.join(' '),fill:'#ffe08a',stroke:'#f5a524','stroke-width':5,'stroke-linejoin':'round'},inner);
+    const t=el('text',{x:0,y:14,'text-anchor':'middle','font-size':44,'font-weight':700,'font-family':'Fredoka,sans-serif',fill:'#7a1a10'},inner);t.textContent='POP!';
+    chips(g,40,{cx,cy,colors:['#ff9fb8','#ffd0dc','#e8628d','#ffe08a'],min:120*k,max:330*k,size:[14*k,30*k],shape:'shard'});
     hp('pop');hp('burst');
   },
   reset(){}
@@ -213,14 +213,14 @@ const bomb={
       <g class="bjit">
         <circle cx="200" cy="270" r="112" fill="url(#bb1)"/>
         <ellipse cx="158" cy="224" rx="32" ry="18" fill="#fff" opacity=".2" transform="rotate(-35 158 224)"/>
-        <path d="M118 300 Q200 340 282 300" stroke="#ff4d4d" stroke-width="10" fill="none" stroke-linecap="round" opacity=".85"/>
+        <path d="M118 300 Q200 340 282 300" stroke="#ff9aa8" stroke-width="10" fill="none" stroke-linecap="round" opacity=".85"/>
         <rect x="166" y="150" width="68" height="36" rx="9" fill="#6b6f85"/><rect x="160" y="178" width="80" height="13" rx="6.5" fill="#4a4d63"/>
-        <circle class="glow" cx="200" cy="270" r="112" fill="#ff3d3d" opacity="0"/>
+        <circle class="glow" cx="200" cy="270" r="112" fill="#ff9aa8" opacity="0"/>
       </g>
     </g>
-    <path d="${FUSE_D}" stroke="#5a4426" stroke-width="9" fill="none" stroke-linecap="round" opacity=".28"/>
-    <path id="fuse" d="${FUSE_D}" stroke="#e0b96d" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${fusePts.len.toFixed(1)} ${(fusePts.len*2).toFixed(1)}"/>
-    <g id="spark" transform="translate(262 30)"><g class="spark tb"><circle r="24" fill="url(#bs1)"/><g stroke="#ffd23f" stroke-width="3" stroke-linecap="round"><path d="M0 -20V-8M0 8V20M-20 0H-8M8 0H20M-14 -14L-7 -7M14 14L7 7M14 -14L7 -7M-14 14L-7 7"/></g><circle r="6" fill="#fff"/></g></g>
+    <path d="${FUSE_D}" stroke="#6b5a44" stroke-width="9" fill="none" stroke-linecap="round" opacity=".3"/>
+    <path id="fuse" d="${FUSE_D}" stroke="#b8803a" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${fusePts.len.toFixed(1)} ${(fusePts.len*2).toFixed(1)}"/>
+    <g id="spark" transform="translate(262 30)"><g class="spark tb"><circle r="24" fill="url(#bs1)"/><g stroke="#f59e0b" stroke-width="3" stroke-linecap="round"><path d="M0 -20V-8M0 8V20M-20 0H-8M8 0H20M-14 -14L-7 -7M14 14L7 7M14 -14L7 -7M-14 14L-7 7"/></g><circle r="6" fill="#fff"/></g></g>
   </g>
   <g id="fx"></g></svg>`,
   bind(root){this.root=root;this.svg=root.querySelector('svg');this.fuse=root.querySelector('#fuse');this.spark=root.querySelector('#spark');this.bomb=root.querySelector('#bomb');this.fx=root.querySelector('#fx')},
@@ -233,10 +233,10 @@ const bomb={
   finish(){
     this.svg.classList.remove('tense');this.bomb.setAttribute('display','none');
     const g=this.fx;
-    [['#ffffff',1.6,0],['#ffd23f',2.6,.05],['#ff7a1a',3.3,.1],['#d62828',3.8,.16]].forEach(([c,s,d])=>{
+    [['#ffffff',1.6,0],['#ffe08a',2.6,.05],['#ffb4a2',3.3,.1],['#ff8fa3',3.8,.16]].forEach(([c,s,d])=>{
       const r=el('circle',{cx:200,cy:350,r:60,fill:c,class:'ring'},g);r.style.setProperty('--s',s);r.style.animationDelay=d+'s';});
-    const boom=el('text',{x:200,y:372,'text-anchor':'middle','font-size':84,'font-weight':700,'font-family':'Fredoka,sans-serif',fill:'#fff',stroke:'#d62828','stroke-width':8,'paint-order':'stroke',class:'popstar'},g);boom.textContent='BOOM!';
-    chips(g,26,{cx:200,cy:350,colors:['#2b2d42','#0d0e1c','#ff7a1a','#ffd23f','#6b6f85'],min:100,max:300,size:[12,30],shape:'shard'});
+    const boom=el('text',{x:200,y:372,'text-anchor':'middle','font-size':84,'font-weight':700,'font-family':'Fredoka,sans-serif',fill:'#fff',stroke:'#b45309','stroke-width':8,'paint-order':'stroke',class:'popstar'},g);boom.textContent='BOOM!';
+    chips(g,26,{cx:200,cy:350,colors:['#2b2d42','#4a4d63','#ffb4a2','#ffe08a','#6b6f85'],min:100,max:300,size:[12,30],shape:'shard'});
     const sc=this.root.closest('.scene');sc.classList.add('boom');
     const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
     hp('no');hp('burst',['star','honey']);
@@ -259,12 +259,12 @@ const candle={
   <ellipse cx="200" cy="412" rx="128" ry="17" fill="#a77a22"/><ellipse cx="200" cy="406" rx="114" ry="12" fill="#e0b64a"/>
   <ellipse id="pool" cx="200" cy="404" rx="62" ry="9" fill="#f6dc9a"/>
   <g id="drips"></g>
-  <rect id="body" x="150" y="152" width="100" height="250" rx="8" fill="url(#cw)"/>
-  <ellipse id="top" cx="200" cy="152" rx="50" ry="11" fill="#fbe9ae"/><ellipse id="top2" cx="200" cy="153" rx="36" ry="6.5" fill="#f1cd78"/>
+  <rect id="body" x="150" y="152" width="100" height="250" rx="8" fill="url(#cw)" stroke="#e3bd6a" stroke-width="2"/>
+  <ellipse id="top" cx="200" cy="152" rx="50" ry="11" fill="#fbe9ae" stroke="#e3bd6a" stroke-width="2"/><ellipse id="top2" cx="200" cy="153" rx="36" ry="6.5" fill="#f1cd78"/>
   <line id="wick" x1="200" y1="152" x2="200" y2="134" stroke="#2b2230" stroke-width="4" stroke-linecap="round"/>
   <g id="flame" transform="translate(200 134)"><g class="flick"><path d="M0 -64 C24 -36 28 -12 0 5 C-28 -12 -24 -36 0 -64Z" fill="url(#cf)"/><path d="M0 -34 C10 -20 11 -9 0 -1 C-11 -9 -10 -20 0 -34Z" fill="#fff6c8" opacity=".9"/></g></g>
   <circle id="ember" cx="200" cy="140" r="5" fill="#ff5a2a" opacity="0"/>
-  <g id="smoke" class="smoke" fill="none" stroke="#c8c3d8" stroke-width="5" stroke-linecap="round">
+  <g id="smoke" class="smoke" fill="none" stroke="#8f8bb0" stroke-width="5" stroke-linecap="round">
     <path opacity="0" d="M200 130 C186 108 214 96 200 72 C190 54 208 44 202 28"/><path opacity="0" d="M196 130 C210 110 184 96 198 76"/><path opacity="0" d="M204 130 C192 114 216 100 204 82"/>
   </g></svg>`,
   bind(root){const q=s=>root.querySelector(s);this.root=root;this.svg=q('svg');this.body=q('#body');this.top=q('#top');this.top2=q('#top2');this.wick=q('#wick');this.flame=q('#flame');this.halo=q('#halo');this.pool=q('#pool');this.ember=q('#ember');this.smoke=q('#smoke');
