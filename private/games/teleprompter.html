@@ -23,12 +23,12 @@ h2.sec{margin:26px 0 0;font-family:Fredoka,sans-serif;font-size:22px}
 .opt{display:block;margin:14px 0 0;color:var(--mute);font-size:16px}
 #startBtn{font-size:22px;padding:14px 38px;margin-top:8px}
 
-/* layar membaca */
-#read:fullscreen{background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:18px;overflow:auto}
-.prompter{height:min(66vh,680px);overflow-y:auto;border-radius:28px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);scrollbar-width:none;
+/* layar membaca = lapisan penuh layar; prompter mengisi ruang, tombol selalu di bawah dan bisa diklik */
+#read:not([hidden]){position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;box-sizing:border-box;height:calc(100dvh - 90px);min-height:340px;overflow:visible}
+#read:fullscreen{background:var(--bg);padding:12px 12px 0;height:100%}
+.prompter{height:100%;min-height:0;overflow-y:auto;border-radius:28px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);scrollbar-width:none;
   -webkit-mask-image:linear-gradient(transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 12%,#000 88%,transparent 100%)}
 .prompter::-webkit-scrollbar{display:none}
-#read:fullscreen .prompter{height:calc(100vh - 150px)}
 .pt{position:relative;font-family:Nunito,sans-serif;font-weight:800;font-size:var(--fs,44px);line-height:1.55;padding:0 clamp(18px,4vw,56px);color:var(--ink)}
 .pt.mirror{transform:scaleX(-1)}
 .pt p{margin:0 0 .8em}
@@ -36,26 +36,36 @@ h2.sec{margin:26px 0 0;font-family:Fredoka,sans-serif;font-size:22px}
 .w.past{color:color-mix(in srgb,var(--ink) 70%,var(--card))}
 .w.cur{background:var(--b3);color:var(--on)}
 @media (hover:hover){.w:hover{background:color-mix(in srgb,var(--b1) 30%,transparent)}.w.cur:hover{background:var(--b3)}}
-.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:14px}
-.bar .spd{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:var(--card)}
-.bar .spd b{min-width:3.2em;text-align:center;font-family:Fredoka,sans-serif;font-size:18px}
-.bar .spd button{padding:4px 12px}
-.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--b4),var(--b1));transition:width .2s}
-.tip{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0}
+.hpprog{flex:0 0 auto;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.hpprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--b4),var(--b1));transition:width .2s}
+.hpbar{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:10px;padding:8px 0 max(10px,env(safe-area-inset-bottom));background:var(--bg)}
+.hpbar .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.hpbar .spd{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:99px;border:2px solid var(--line);background:var(--card)}
+.hpbar .spd b{min-width:3.2em;text-align:center;font-family:Fredoka,sans-serif;font-size:18px}
+.hpbar .spd button{padding:4px 12px}
+.tonly{display:none}.tmode .tonly{display:block}.tmode .vonly{display:none!important}
+.prompter.tm{overflow:hidden}
 </style></head><body>
 <div class="top"><a class="back" href="/">← Back</a></div>
 <main>
 
 <section id="edit">
   <h1 class="rise">Teleprompter</h1>
-  <p class="sub rise" style="--i:1">Type or paste your text, pick a voice and a speed, then press Start. An AI voice reads it aloud while the words highlight and scroll.</p>
+  <p class="sub rise" style="--i:1">Type or paste your text, then choose how to read it: an AI voice reads it aloud while the words highlight and scroll, or a silent timer scrolls it smoothly over the time you set.</p>
   <div class="stage rise" style="--i:2">
     <label class="lbl" for="txt">Your text</label>
     <textarea id="txt" maxlength="20000" placeholder="Type or paste what you want to read…"></textarea>
     <div class="meta"><span id="count">0 words</span><span class="grow"></span>
       <button class="btn sm alt" id="sample" type="button">Insert sample</button><button class="btn sm alt" id="clear" type="button">Clear</button></div>
 
+    <h2 class="sec">Reading mode</h2>
+    <div class="chips" id="modePre" role="group" aria-label="Reading mode" style="margin-top:10px"><button data-m="voice" type="button" class="on">🔊 Voice reading</button><button data-m="timer" type="button">⏱ Timer (silent)</button></div>
+    <div class="tonly">
+      <p class="hint">No sound. The text scrolls smoothly and the highlight moves along, so everything finishes exactly when the timer ends.</p>
+      <div class="fld"><label for="tmin">Time</label><input class="sel" id="tmin" type="number" min="0" max="180" step="1" inputmode="numeric" style="width:84px" aria-label="Minutes"><label for="tmin">min</label><input class="sel" id="tsec" type="number" min="0" max="59" step="1" inputmode="numeric" style="width:84px" aria-label="Seconds"><label for="tsec">sec</label></div>
+      <div class="chips" id="tPre" style="margin-top:8px"><button data-v="30" type="button">30 s</button><button data-v="60" type="button">1 min</button><button data-v="120" type="button">2 min</button><button data-v="180" type="button">3 min</button><button data-v="300" type="button">5 min</button><button data-v="600" type="button">10 min</button></div>
+    </div>
+    <div class="vonly">
     <h2 class="sec">Voice</h2>
     <div class="note" id="nosynth" hidden>This browser cannot speak aloud. The teleprompter will still highlight and scroll the text silently.</div>
     <div class="chips" id="gender" role="group" aria-label="Voice type" style="margin-top:10px">
@@ -83,29 +93,30 @@ h2.sec{margin:26px 0 0;font-family:Fredoka,sans-serif;font-size:22px}
     <label class="opt"><input type="checkbox" id="smart" checked> Smart pronunciation (Mr. → Mister, 50% → 50 percent, ALL CAPS, symbols and emoji)</label>
     <div class="fld"><label>Pause between sentences</label></div>
     <div class="chips" id="pausePre" style="margin-top:6px"><button data-v="0" type="button">Off</button><button data-v="140" type="button">Short</button><button data-v="260" type="button" class="on">Natural</button><button data-v="420" type="button">Long</button></div>
-
-    <label class="opt"><input type="checkbox" id="mute"> Mute the voice (the text still highlights and scrolls at the same pace)</label>
+    </div>
     <div class="err" id="err" role="alert"></div>
     <button class="btn" id="startBtn" type="button">▶ Start reading</button>
   </div>
 </section>
 
 <section id="read" hidden>
-  <div class="note" id="rnote" hidden></div>
   <div class="prompter" id="prompter" aria-live="off"><div class="pt" id="pt"></div></div>
-  <div class="prog"><i id="progbar"></i></div>
-  <div class="bar">
-    <button class="btn" id="playBtn" type="button">⏸ Pause</button>
-    <button class="btn alt" id="restartBtn" type="button" aria-label="Restart from the beginning">⏮ Restart</button>
-    <span class="spd" role="group" aria-label="Speed"><button class="btn sm alt" id="slower" type="button" aria-label="Slower">−</button><b id="rateBar">1.0×</b><button class="btn sm alt" id="faster" type="button" aria-label="Faster">+</button></span>
-    <button class="btn alt" id="muteBtn" type="button" aria-pressed="false">🔊 Sound on</button>
-    <button class="btn sm alt" id="fsDown" type="button" aria-label="Smaller text">A−</button>
-    <button class="btn sm alt" id="fsUp" type="button" aria-label="Larger text">A+</button>
-    <button class="btn alt" id="mirrorBtn" type="button" aria-pressed="false">⇋ Mirror</button>
-    <button class="btn alt" id="editBtn" type="button">✏️ Edit text</button>
-    <button class="btn alt" id="fsBtn" type="button">⛶ Fullscreen</button>
+  <div class="hpprog"><i id="progbar"></i></div>
+  <div class="hpbar">
+    <div class="row">
+      <button class="btn" id="playBtn" type="button">⏸ Pause</button>
+      <button class="btn alt" id="restartBtn" type="button" aria-label="Restart from the beginning">⏮ Restart</button>
+      <span class="spd" role="group" aria-label="Speed"><button class="btn sm alt" id="slower" type="button" aria-label="Slower">−</button><b id="rateBar">1.0×</b><button class="btn sm alt" id="faster" type="button" aria-label="Faster">+</button></span>
+      <button class="btn sm alt" id="fsDown" type="button" aria-label="Smaller text">A−</button>
+      <button class="btn sm alt" id="fsUp" type="button" aria-label="Larger text">A+</button>
+      <button class="btn alt" id="mirrorBtn" type="button" aria-pressed="false">⇋ Mirror</button>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="editBtn" type="button">✏️ Edit text</button>
+      <button class="btn alt" id="fsBtn" type="button" aria-label="Toggle full screen">⛶ Full screen</button>
+      <button class="btn alt" id="exitBtn" type="button" aria-label="Exit reading mode">✕ Exit</button>
+    </div>
   </div>
-  <p class="tip">Tip: click any word to jump there. Space = play/pause · M = mute · ↑ ↓ = speed.</p>
 </section>
 </main>
 
@@ -118,15 +129,15 @@ let TS=1; // pengali waktu perkiraan (dipakai hanya untuk pengujian)
 
 /* ---------------- status ---------------- */
 let words=[],els=[],chunks=[],cur=-1,state='idle',runId=0,timer=0,pastN=0;
-let muted=false,autoMuted=false,rate=1,pitch=1,gender='female',lang='en',voiceURI='',fs=44,mirror=false;
+let voiceFail=false,timerMode=false,durSec=60,te=0,tPos=[],tLast=0,tRaf=0,lastRem=-1,rate=1,pitch=1,gender='female',lang='en',voiceURI='',fs=44,mirror=false;
 let expressive=true,smart=true,pauseBase=260;
 let voices=[],pitchFallback=1,voiceChosen=false,voiceSig='';
 
 /* ---------------- penyimpanan ---------------- */
-function save(){try{localStorage.setItem('hp-prompter',JSON.stringify({text:$('txt').value,gender,lang,voiceURI,voiceChosen,rate,pitch,muted,fs,mirror,expressive,smart,pauseBase}))}catch(e){}}
+function save(){try{localStorage.setItem('hp-prompter',JSON.stringify({text:$('txt').value,gender,lang,voiceURI,voiceChosen,rate,pitch,timerMode,durSec,fs,mirror,expressive,smart,pauseBase}))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem('hp-prompter')||'null');if(!v)return;
   $('txt').value=v.text||'';gender=['female','male','all'].includes(v.gender)?v.gender:'female';lang=v.lang||'en';voiceURI=v.voiceURI||'';voiceChosen=v.voiceChosen===true;
-  rate=clamp(+v.rate||1,.5,2);pitch=clamp(+v.pitch||1,.5,1.8);muted=!!v.muted;fs=clamp(+v.fs||44,20,96);mirror=!!v.mirror;
+  rate=clamp(+v.rate||1,.5,2);pitch=clamp(+v.pitch||1,.5,1.8);timerMode=v.timerMode===true;durSec=clamp(Math.round(+v.durSec)||60,5,10800);fs=clamp(+v.fs||44,20,96);mirror=!!v.mirror;
   expressive=v.expressive!==false;smart=v.smart!==false;pauseBase=[0,140,260,420].includes(+v.pauseBase)?+v.pauseBase:260}catch(e){}}
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 
@@ -150,7 +161,9 @@ const estWord=w=>{const z=pauseBase/260;let ms=(w.t.length+1)*66;if(isEnd(w.t))m
 const est=w=>Math.max(90,estWord(w)/rate)*TS;
 const fmtTime=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function updateCount(){
-  const ws=parse($('txt').value),ms=ws.reduce((n,w)=>n+estWord(w),0)/rate;
+  const ws=parse($('txt').value);
+  if(timerMode){$('count').textContent=ws.length?`${ws.length} word${ws.length===1?'':'s'} · scrolls in ${fmtTime(durSec*1000)} (about ${Math.round(ws.length/(durSec/60))} words per minute)`:'0 words';return}
+  const ms=ws.reduce((n,w)=>n+estWord(w),0)/rate;
   $('count').textContent=ws.length?`${ws.length} word${ws.length===1?'':'s'} · about ${fmtTime(ms)} at ${rate.toFixed(1)}×`:'0 words';
 }
 function render(){
@@ -227,6 +240,7 @@ function animate(from,to,id,onDone,hold){
   step();
 }
 function speakFrom(i){
+  if(timerMode){tStart(i);return}
   stopAll();const id=runId;
   if(!words.length)return;
   i=clamp(i,0,words.length-1);state='playing';paintPlay();
@@ -238,7 +252,7 @@ function playChunk(ci,i,id){
   if(id!==runId)return;
   const c=chunks[ci],lastW=words[c.b-1],full=isEnd(lastW.t)||lastW.last;
   const next=()=>{if(id!==runId)return;if(ci+1<chunks.length)playChunk(ci+1,chunks[ci+1].a,id);else finishAll()};
-  const speaking=supported&&!muted&&!autoMuted;
+  const speaking=supported&&!voiceFail;
   if(!speaking){animate(i,c.b,id,next,false);return}
   const v=currentVoice(),ulang=v?v.lang:(lang==='all'?'en-US':lang),en=/^en/i.test(ulang);
   const toks=words.slice(i,c.b).map(w=>say(w.t,en)),offs=[];let o=0;
@@ -249,35 +263,32 @@ function playChunk(ci,i,id){
   if(smart&&!/[.!?…,;:]["')\]]*$/.test(text.trim()))text=text.trimEnd()+(full?'.':',');
   const pr=expressive?prosody(text):{p:1,r:1};
   const u=new SpeechSynthesisUtterance(text);
-  if(v){u.voice=v;u.lang=v.lang}else u.lang=ulang;
+  if(v){try{u.voice=v}catch(e){}u.lang=v.lang}else u.lang=ulang;
   u.rate=clamp(rate*pr.r,.1,4);u.pitch=clamp(effPitch()*pr.p,.1,2);u.volume=1;
   u.onboundary=e=>{if(id!==runId)return;if(e.name&&e.name!=='word')return;clearAnim();
     let k=0;while(k+1<offs.length&&offs[k+1]<=e.charIndex)k++;setCur(i+k)};
   u.onend=()=>{if(id!==runId)return;clearAnim();setCur(c.b-1);
     const g=gapMs(lastW,full);if(g>0&&ci+1<chunks.length)timer=setTimeout(next,g);else next()};
   u.onerror=e=>{if(id!==runId)return;if(e.error==='interrupted'||e.error==='canceled')return;
-    autoMuted=true;showNote('The voice could not play on this device, so the text is scrolling silently.');paintMute();
+    voiceFail=true;
     playChunk(ci,Math.max(i,cur),id)};
   animate(i,c.b,id,next,true);
   setTimeout(()=>{if(id===runId)try{synth.speak(u)}catch(e){}},40);
 }
 function finishAll(){stopAll();state='done';setCur(words.length-1);paintPlay()}
 function pause(){if(state!=='playing')return;stopAll();state='paused';paintPlay()}
-function resume(){if(state==='paused')speakFrom(Math.max(0,cur));else if(state==='done')speakFrom(0)}
+function resume(){if(timerMode){if(state==='paused'){state='playing';tLast=performance.now();paintPlay()}else if(state==='done')tStart(0);return}if(state==='paused')speakFrom(Math.max(0,cur));else if(state==='done')speakFrom(0)}
 function toggle(){state==='playing'?pause():(state==='idle'?speakFrom(0):resume())}
 function restart(){manual=0;speakFrom(0)}
 
 function paintPlay(){$('playBtn').textContent=state==='playing'?'⏸ Pause':state==='done'?'↻ Replay':'▶ Play'}
-function paintMute(){const m=muted||autoMuted||!supported;const b=$('muteBtn');b.textContent=m?'🔇 Muted':'🔊 Sound on';b.setAttribute('aria-pressed',String(m));b.disabled=!supported;$('mute').checked=muted}
-function showNote(t){const n=$('rnote');n.textContent=t;n.hidden=!t}
-function setMuted(m){muted=m;if(m)autoMuted=false;paintMute();save();if(state==='playing')speakFrom(Math.max(0,cur))}
 function setRate(r){rate=clamp(Math.round(r*10)/10,.5,2);$('rate').value=rate;$('rateV').textContent=rate.toFixed(1)+'×';$('rateBar').textContent=rate.toFixed(1)+'×';
   $('ratePre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===rate));updateCount();save();if(state==='playing')speakFrom(Math.max(0,cur))}
 const PITCH_NAMES=[[.6,'Very deep'],[.85,'Deep'],[1.1,'Normal'],[1.45,'Bright'],[9,'Chipmunk']];
 function setPitch(p){pitch=clamp(Math.round(p*20)/20,.5,1.8);$('pitch').value=pitch;$('pitchV').textContent=PITCH_NAMES.find(([m])=>pitch<m)[1];
   $('pitchPre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===pitch));save();if(state==='playing')speakFrom(Math.max(0,cur))}
 function setPause(v){pauseBase=v;$('pausePre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));updateCount();save();if(state==='playing')speakFrom(Math.max(0,cur))}
-function setFs(n){fs=clamp(n,20,96);$('pt').style.setProperty('--fs',fs+'px');save();if(cur>=0)setCur(cur)}
+function setFs(n){fs=clamp(n,20,96);$('pt').style.setProperty('--fs',fs+'px');save();if(timerMode){computePos();applyT()}else if(cur>=0)setCur(cur)}
 
 /* ---------------- suara: bahasa, jenis, pilihan ---------------- */
 // Browser tidak memberi tahu jenis kelamin suara, jadi ditebak dari nama suara.
@@ -337,22 +348,94 @@ function testVoice(){
   if(!supported)return;
   const ws=parse($('txt').value).slice(0,10).map(w=>w.t).join(' ')||'Hello! This is how I sound when I read your text.';
   stopAll();state==='playing'&&(state='paused',paintPlay());
-  const u=new SpeechSynthesisUtterance(ws),v=currentVoice();if(v){u.voice=v;u.lang=v.lang}
+  const u=new SpeechSynthesisUtterance(ws),v=currentVoice();if(v){try{u.voice=v}catch(e){}u.lang=v.lang}
   u.rate=rate;u.pitch=effPitch();setTimeout(()=>{try{synth.speak(u)}catch(e){}},40);
 }
 
+
+/* ---------------- mode timer: gulir mulus tanpa suara sesuai waktu yang diatur ---------------- */
+// Setiap kata punya "koordinat baca" (posisi vertikal + posisi di dalam baris). Teks digeser dengan kecepatan tetap
+// dari kata pertama sampai kata terakhir selama durSec detik; kata yang sedang di garis baca disorot.
+function computePos(){
+  const w=$('pt').clientWidth||1;let m=-1e9;
+  tPos=els.map(e=>{m=Math.max(m,e.offsetTop+(e.offsetLeft/w)*e.offsetHeight);return m});
+}
+function applyT(){
+  const n=tPos.length;if(!n||$('read').hidden)return;
+  const total=durSec*1000,p=total?clamp(te/total,0,1):0,a=tPos[0],s=a+p*(tPos[n-1]-a);
+  let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(tPos[m]<=s+.01)lo=m;else hi=m-1}
+  if(lo!==cur)setCur(lo);
+  const box=$('prompter');
+  $('pt').style.translate='0 '+(-Math.max(0,s-box.clientHeight*.38+els[0].offsetHeight/2))+'px';
+  $('progbar').style.width=(p*100)+'%';
+  const rem=Math.max(0,Math.ceil((total-te)/1000));
+  if(rem!==lastRem){lastRem=rem;$('rateBar').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0')}
+}
+function tTick(now){
+  tRaf=requestAnimationFrame(tTick);
+  if(state!=='playing'||!timerMode){tLast=now;return}
+  te+=now-tLast;tLast=now;
+  if(te>=durSec*1000){te=durSec*1000;applyT();finishAll();return}
+  applyT();
+}
+function tStart(i){
+  stopAll();const n=tPos.length;if(!n)return;
+  const a=tPos[0],b=tPos[n-1];
+  te=b>a?(tPos[clamp(i,0,n-1)]-a)/(b-a)*durSec*1000:0;
+  state='playing';paintPlay();tLast=performance.now();cancelAnimationFrame(tRaf);tRaf=requestAnimationFrame(tTick);applyT();
+}
+function tJump(i){
+  const n=tPos.length;if(!n)return;const a=tPos[0],b=tPos[n-1];
+  te=b>a?(tPos[clamp(i,0,n-1)]-a)/(b-a)*durSec*1000:0;
+  if(state==='idle'||state==='done')state='paused';tLast=performance.now();applyT();paintPlay();
+}
+function setDur(n){
+  const total=durSec*1000,p=total?te/total:0;
+  durSec=clamp(Math.round(n),5,10800);te=p*durSec*1000;lastRem=-1;syncDur();save();applyT();
+}
+function syncDur(){
+  $('tmin').value=Math.floor(durSec/60);$('tsec').value=durSec%60;
+  $('tPre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===durSec));updateCount();
+}
+function readDurInputs(){
+  const m=clamp(parseInt($('tmin').value)||0,0,180),s=clamp(parseInt($('tsec').value)||0,0,59);
+  durSec=Math.max(5,m*60+s);
+  $('tPre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===durSec));updateCount();save();
+}
+function setMode(m){
+  timerMode=m==='timer';document.body.classList.toggle('tmode',timerMode);
+  $('modePre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));updateCount();save();
+}
+if(window.ResizeObserver)new ResizeObserver(()=>{if(timerMode&&!$('read').hidden&&els.length){computePos();applyT()}}).observe($('pt'));
+
 /* ---------------- tampilan ---------------- */
+// elemen melayang dari luar halaman ini (mis. dari hive.js) disembunyikan selama mode baca, lalu dikembalikan saat keluar
+let floatTimer=0,floaters=[];
+function hideFloaters(){document.querySelectorAll('body *').forEach(el=>{
+  if(el.closest('#read')||el.closest('.top')||el.tagName==='SCRIPT'||el.hasAttribute('data-hp-hid'))return;
+  if(getComputedStyle(el).position==='fixed'&&getComputedStyle(el).display!=='none'){el.setAttribute('data-hp-hid',el.style.display);el.style.display='none';floaters.push(el)}})}
+function showFloaters(){floaters.forEach(el=>{el.style.display=el.getAttribute('data-hp-hid')||'';el.removeAttribute('data-hp-hid')});floaters=[]}
 const SAMPLE='Good morning, everyone! Today we are going to practise reading aloud.\n\nListen carefully, and then read each sentence after me. Take a deep breath, and speak slowly and clearly. You are doing a great job!';
+function startView(){
+  const tm=timerMode;$('prompter').classList.toggle('tm',tm);$('pt').style.translate='';
+  $('slower').textContent=tm?'−10s':'−';$('faster').textContent=tm?'+10s':'+';
+  $('slower').setAttribute('aria-label',tm?'10 seconds shorter':'Slower');$('faster').setAttribute('aria-label',tm?'10 seconds longer':'Faster');
+  cancelAnimationFrame(rafId);cancelAnimationFrame(tRaf);
+  if(tm){computePos();te=0;lastRem=-1;tRaf=requestAnimationFrame(tTick);applyT()}
+  else{$('rateBar').textContent=rate.toFixed(1)+'×';scrollLoop()}
+}
 function showRead(){
   const text=$('txt').value;words=parse(text);
   if(!words.length){$('err').textContent='Type some text first.';return false}
-  $('err').textContent='';autoMuted=false;save();makeChunks();render();
-  $('edit').hidden=true;$('read').hidden=false;padPrompter();
+  $('err').textContent='';voiceFail=false;save();makeChunks();render();
+  window.scrollTo(0,0);hideFloaters();clearInterval(floatTimer);floatTimer=setInterval(hideFloaters,1000);
+  $('edit').hidden=true;$('read').hidden=false;fitRead();padPrompter();
   $('pt').classList.toggle('mirror',mirror);$('mirrorBtn').setAttribute('aria-pressed',String(mirror));
-  $('pt').style.setProperty('--fs',fs+'px');showNote(supported?'':'This browser cannot speak aloud, so the text is scrolling silently.');
-  $('prompter').scrollTop=0;target=0;manual=0;scrollLoop();paintMute();paintPlay();return true;
+  $('pt').style.setProperty('--fs',fs+'px');
+  $('prompter').scrollTop=0;target=0;manual=0;startView();paintPlay();
+  return true;
 }
-function showEdit(){stopAll();state='idle';cancelAnimationFrame(rafId);$('read').hidden=true;$('edit').hidden=false;if(document.fullscreenElement)document.exitFullscreen();updateCount()}
+function showEdit(){clearInterval(floatTimer);showFloaters();stopAll();state='idle';cancelAnimationFrame(rafId);cancelAnimationFrame(tRaf);$('pt').style.translate='';$('read').hidden=true;$('edit').hidden=false;if(document.fullscreenElement)document.exitFullscreen();updateCount()}
 
 $('txt').addEventListener('input',()=>{updateCount();save()});
 $('sample').onclick=()=>{$('txt').value=SAMPLE;updateCount();save()};
@@ -366,36 +449,44 @@ $('rate').oninput=e=>setRate(+e.target.value);
 $('ratePre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.v)});
 $('pitch').oninput=e=>setPitch(+e.target.value);
 $('pitchPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPitch(+b.dataset.v)});
-$('mute').onchange=e=>setMuted(e.target.checked);
 $('expr').onchange=e=>{expressive=e.target.checked;save();if(state==='playing')speakFrom(Math.max(0,cur))};
 $('smart').onchange=e=>{smart=e.target.checked;save();if(state==='playing')speakFrom(Math.max(0,cur))};
 $('pausePre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPause(+b.dataset.v)});
 $('startBtn').onclick=()=>{if(showRead())speakFrom(0)};
 $('playBtn').onclick=toggle;
 $('restartBtn').onclick=restart;
-$('slower').onclick=()=>setRate(rate-.1);
-$('faster').onclick=()=>setRate(rate+.1);
-$('muteBtn').onclick=()=>setMuted(!(muted||autoMuted));
+$('slower').onclick=()=>timerMode?setDur(durSec-10):setRate(rate-.1);
+$('faster').onclick=()=>timerMode?setDur(durSec+10):setRate(rate+.1);
 $('fsDown').onclick=()=>setFs(fs-4);
 $('fsUp').onclick=()=>setFs(fs+4);
 $('mirrorBtn').onclick=()=>{mirror=!mirror;$('pt').classList.toggle('mirror',mirror);$('mirrorBtn').setAttribute('aria-pressed',String(mirror));save()};
 $('editBtn').onclick=showEdit;
-$('fsBtn').onclick=()=>{if(!document.fullscreenEnabled)return;document.fullscreenElement?document.exitFullscreen():$('read').requestFullscreen().then(()=>setTimeout(()=>{padPrompter();if(cur>=0)setCur(cur)},120)).catch(()=>{})};
-$('pt').addEventListener('click',e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dataset.i;manual=0;if(state==='playing')speakFrom(i);else{if(state==='idle'||state==='done')state='paused';setCur(i);paintPlay()}});
-window.addEventListener('resize',()=>{if(!$('read').hidden){padPrompter();if(cur>=0)setCur(cur)}});
+$('exitBtn').onclick=showEdit;
+$('fsBtn').onclick=()=>{if(!document.fullscreenEnabled)return;document.fullscreenElement?document.exitFullscreen():$('read').requestFullscreen().catch(()=>{})};
+function fitRead(){const r=$('read');if(r.hidden)return;
+  if(document.fullscreenElement){r.style.height=''}
+  else{r.style.height=Math.max(340,Math.min(innerHeight,document.documentElement.clientHeight||innerHeight)-r.getBoundingClientRect().top-24)+'px'}
+  $('fsBtn').textContent=document.fullscreenElement?'✕ Exit full screen':'⛶ Full screen'}
+document.addEventListener('fullscreenchange',()=>{fitRead();setTimeout(()=>{padPrompter();if(timerMode){computePos();applyT()}else if(cur>=0)setCur(cur)},120)});
+$('pt').addEventListener('click',e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dataset.i;manual=0;if(timerMode){tJump(i);return}if(state==='playing')speakFrom(i);else{if(state==='idle'||state==='done')state='paused';setCur(i);paintPlay()}});
+window.addEventListener('resize',()=>{if(!$('read').hidden){fitRead();padPrompter();if(timerMode){computePos();applyT()}else if(cur>=0)setCur(cur)}});
 document.addEventListener('keydown',e=>{
   if($('read').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();toggle()}
-  else if(e.key==='m'||e.key==='M')$('muteBtn').click();
-  else if(e.key==='ArrowUp'){e.preventDefault();setRate(rate+.1)}
-  else if(e.key==='ArrowDown'){e.preventDefault();setRate(rate-.1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();timerMode?setDur(durSec-10):setRate(rate+.1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();timerMode?setDur(durSec+10):setRate(rate-.1)}
 });
 window.addEventListener('pagehide',()=>{if(synth)try{synth.cancel()}catch(e){}});
 
+$('tmin').oninput=readDurInputs;$('tsec').oninput=readDurInputs;
+$('tmin').onchange=syncDur;$('tsec').onchange=syncDur;
+$('tPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){durSec=+b.dataset.v;syncDur();save()}});
+$('modePre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+
 /* ---------------- mulai ---------------- */
 load();
-if(!supported){$('nosynth').hidden=false;['gender','lang','voice','test','refresh','mute'].forEach(id=>{const e=$(id);e.querySelectorAll?e.querySelectorAll('button').forEach(b=>b.disabled=true):0;e.disabled=true});muted=true}
+if(!supported){$('nosynth').hidden=false;['gender','lang','voice','test','refresh'].forEach(id=>{const e=$(id);e.querySelectorAll?e.querySelectorAll('button').forEach(b=>b.disabled=true):0;e.disabled=true})}
 else{loadVoices();synth.onvoiceschanged=loadVoices;pollVoices()}
-setRate(rate);setPitch(pitch);setPause(pauseBase);$('expr').checked=expressive;$('smart').checked=smart;$('mute').checked=muted;updateCount();
+setRate(rate);setPitch(pitch);setPause(pauseBase);$('expr').checked=expressive;$('smart').checked=smart;setMode(timerMode?'timer':'voice');syncDur();
 </script>
 <script src="/hive.js" defer></script></body></html>
