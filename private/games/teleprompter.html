@@ -45,13 +45,14 @@ h2.sec{margin:26px 0 0;font-family:Fredoka,sans-serif;font-size:22px}
 .hpbar .spd button{padding:4px 12px}
 .tonly{display:none}.tmode .tonly{display:block}.tmode .vonly{display:none!important}
 .prompter.tm{overflow:hidden}
+.prompter.tm .w,.prompter.tm .w:hover,.prompter.tm .w.cur,.prompter.tm .w.cur:hover,.prompter.tm .w.past{background:transparent;color:inherit;cursor:default}
 </style></head><body>
 <div class="top"><a class="back" href="/">← Back</a></div>
 <main>
 
 <section id="edit">
   <h1 class="rise">Teleprompter</h1>
-  <p class="sub rise" style="--i:1">Type or paste your text, then choose how to read it: an AI voice reads it aloud while the words highlight and scroll, or a silent timer scrolls it smoothly over the time you set.</p>
+  <p class="sub rise" style="--i:1">Type or paste your text, then choose how to read it: an AI voice reads it aloud while the words highlight and scroll, or it scrolls silently and smoothly at the speed you set.</p>
   <div class="stage rise" style="--i:2">
     <label class="lbl" for="txt">Your text</label>
     <textarea id="txt" maxlength="20000" placeholder="Type or paste what you want to read…"></textarea>
@@ -59,11 +60,11 @@ h2.sec{margin:26px 0 0;font-family:Fredoka,sans-serif;font-size:22px}
       <button class="btn sm alt" id="sample" type="button">Insert sample</button><button class="btn sm alt" id="clear" type="button">Clear</button></div>
 
     <h2 class="sec">Reading mode</h2>
-    <div class="chips" id="modePre" role="group" aria-label="Reading mode" style="margin-top:10px"><button data-m="voice" type="button" class="on">🔊 Voice reading</button><button data-m="timer" type="button">⏱ Timer (silent)</button></div>
+    <div class="chips" id="modePre" role="group" aria-label="Reading mode" style="margin-top:10px"><button data-m="voice" type="button" class="on">🔊 Voice reading</button><button data-m="timer" type="button">📜 Auto scroll (silent)</button></div>
     <div class="tonly">
-      <p class="hint">No sound. The text scrolls smoothly and the highlight moves along, so everything finishes exactly when the timer ends.</p>
-      <div class="fld"><label for="tmin">Time</label><input class="sel" id="tmin" type="number" min="0" max="180" step="1" inputmode="numeric" style="width:84px" aria-label="Minutes"><label for="tmin">min</label><input class="sel" id="tsec" type="number" min="0" max="59" step="1" inputmode="numeric" style="width:84px" aria-label="Seconds"><label for="tsec">sec</label></div>
-      <div class="chips" id="tPre" style="margin-top:8px"><button data-v="30" type="button">30 s</button><button data-v="60" type="button">1 min</button><button data-v="120" type="button">2 min</button><button data-v="180" type="button">3 min</button><button data-v="300" type="button">5 min</button><button data-v="600" type="button">10 min</button></div>
+      <p class="hint">No sound. The text scrolls smoothly at the speed you choose, measured in words per minute, and the highlight moves along with it.</p>
+      <div class="rng"><label for="sspeed" class="lbl" style="margin:0">Speed</label><input type="range" id="sspeed" min="20" max="400" step="5" value="130"><b id="sspeedV">130 wpm</b></div>
+      <div class="chips" id="sPre" style="margin-top:8px"><button data-v="80" type="button">Slow</button><button data-v="130" type="button">Normal</button><button data-v="180" type="button">Fast</button><button data-v="250" type="button">Very fast</button></div>
     </div>
     <div class="vonly">
     <h2 class="sec">Voice</h2>
@@ -129,15 +130,15 @@ let TS=1; // pengali waktu perkiraan (dipakai hanya untuk pengujian)
 
 /* ---------------- status ---------------- */
 let words=[],els=[],chunks=[],cur=-1,state='idle',runId=0,timer=0,pastN=0;
-let voiceFail=false,timerMode=false,durSec=60,te=0,tPos=[],tLast=0,tRaf=0,lastRem=-1,rate=1,pitch=1,gender='female',lang='en',voiceURI='',fs=44,mirror=false;
+let voiceFail=false,timerMode=false,durSec=60,te=0,tPos=[],tLast=0,tRaf=0,lastRem=-1,wpm=130,rate=1,pitch=1,gender='female',lang='en',voiceURI='',fs=44,mirror=false;
 let expressive=true,smart=true,pauseBase=260;
 let voices=[],pitchFallback=1,voiceChosen=false,voiceSig='';
 
 /* ---------------- penyimpanan ---------------- */
-function save(){try{localStorage.setItem('hp-prompter',JSON.stringify({text:$('txt').value,gender,lang,voiceURI,voiceChosen,rate,pitch,timerMode,durSec,fs,mirror,expressive,smart,pauseBase}))}catch(e){}}
+function save(){try{localStorage.setItem('hp-prompter',JSON.stringify({text:$('txt').value,gender,lang,voiceURI,voiceChosen,rate,pitch,timerMode,wpm,fs,mirror,expressive,smart,pauseBase}))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem('hp-prompter')||'null');if(!v)return;
   $('txt').value=v.text||'';gender=['female','male','all'].includes(v.gender)?v.gender:'female';lang=v.lang||'en';voiceURI=v.voiceURI||'';voiceChosen=v.voiceChosen===true;
-  rate=clamp(+v.rate||1,.5,2);pitch=clamp(+v.pitch||1,.5,1.8);timerMode=v.timerMode===true;durSec=clamp(Math.round(+v.durSec)||60,5,10800);fs=clamp(+v.fs||44,20,96);mirror=!!v.mirror;
+  rate=clamp(+v.rate||1,.5,2);pitch=clamp(+v.pitch||1,.5,1.8);timerMode=v.timerMode===true;wpm=clamp(Math.round(+v.wpm)||130,20,400);fs=clamp(+v.fs||44,20,96);mirror=!!v.mirror;
   expressive=v.expressive!==false;smart=v.smart!==false;pauseBase=[0,140,260,420].includes(+v.pauseBase)?+v.pauseBase:260}catch(e){}}
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 
@@ -162,7 +163,7 @@ const est=w=>Math.max(90,estWord(w)/rate)*TS;
 const fmtTime=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function updateCount(){
   const ws=parse($('txt').value);
-  if(timerMode){$('count').textContent=ws.length?`${ws.length} word${ws.length===1?'':'s'} · scrolls in ${fmtTime(durSec*1000)} (about ${Math.round(ws.length/(durSec/60))} words per minute)`:'0 words';return}
+  if(timerMode){$('count').textContent=ws.length?`${ws.length} word${ws.length===1?'':'s'} · ${wpm} wpm, about ${fmtTime(ws.length/wpm*60000)}`:'0 words';return}
   const ms=ws.reduce((n,w)=>n+estWord(w),0)/rate;
   $('count').textContent=ws.length?`${ws.length} word${ws.length===1?'':'s'} · about ${fmtTime(ms)} at ${rate.toFixed(1)}×`:'0 words';
 }
@@ -368,8 +369,7 @@ function applyT(){
   const box=$('prompter');
   $('pt').style.translate='0 '+(-Math.max(0,s-box.clientHeight*.38+els[0].offsetHeight/2))+'px';
   $('progbar').style.width=(p*100)+'%';
-  const rem=Math.max(0,Math.ceil((total-te)/1000));
-  if(rem!==lastRem){lastRem=rem;$('rateBar').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0')}
+  if(lastRem!==wpm){lastRem=wpm;$('rateBar').textContent=wpm+' wpm'}
 }
 function tTick(now){
   tRaf=requestAnimationFrame(tTick);
@@ -389,18 +389,17 @@ function tJump(i){
   te=b>a?(tPos[clamp(i,0,n-1)]-a)/(b-a)*durSec*1000:0;
   if(state==='idle'||state==='done')state='paused';tLast=performance.now();applyT();paintPlay();
 }
-function setDur(n){
+const srcWords=()=>parse($('txt').value).length;
+function calcDur(n){return Math.max(5,Math.round(n/wpm*60))}
+function setWpm(v){
   const total=durSec*1000,p=total?te/total:0;
-  durSec=clamp(Math.round(n),5,10800);te=p*durSec*1000;lastRem=-1;syncDur();save();applyT();
+  wpm=clamp(Math.round(v/5)*5,20,400);
+  const n=(!$('read').hidden&&words.length)?words.length:srcWords();
+  durSec=calcDur(n);te=p*durSec*1000;lastRem=-1;syncSpeed();save();applyT();
 }
-function syncDur(){
-  $('tmin').value=Math.floor(durSec/60);$('tsec').value=durSec%60;
-  $('tPre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===durSec));updateCount();
-}
-function readDurInputs(){
-  const m=clamp(parseInt($('tmin').value)||0,0,180),s=clamp(parseInt($('tsec').value)||0,0,59);
-  durSec=Math.max(5,m*60+s);
-  $('tPre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===durSec));updateCount();save();
+function syncSpeed(){
+  $('sspeed').value=wpm;$('sspeedV').textContent=wpm+' wpm';
+  $('sPre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===wpm));updateCount();
 }
 function setMode(m){
   timerMode=m==='timer';document.body.classList.toggle('tmode',timerMode);
@@ -418,10 +417,8 @@ function showFloaters(){floaters.forEach(el=>{el.style.display=el.getAttribute('
 const SAMPLE='Good morning, everyone! Today we are going to practise reading aloud.\n\nListen carefully, and then read each sentence after me. Take a deep breath, and speak slowly and clearly. You are doing a great job!';
 function startView(){
   const tm=timerMode;$('prompter').classList.toggle('tm',tm);$('pt').style.translate='';
-  $('slower').textContent=tm?'−10s':'−';$('faster').textContent=tm?'+10s':'+';
-  $('slower').setAttribute('aria-label',tm?'10 seconds shorter':'Slower');$('faster').setAttribute('aria-label',tm?'10 seconds longer':'Faster');
-  cancelAnimationFrame(rafId);cancelAnimationFrame(tRaf);
-  if(tm){computePos();te=0;lastRem=-1;tRaf=requestAnimationFrame(tTick);applyT()}
+    cancelAnimationFrame(rafId);cancelAnimationFrame(tRaf);
+  if(tm){durSec=calcDur(words.length);computePos();te=0;lastRem=-1;tRaf=requestAnimationFrame(tTick);applyT()}
   else{$('rateBar').textContent=rate.toFixed(1)+'×';scrollLoop()}
 }
 function showRead(){
@@ -455,8 +452,8 @@ $('pausePre').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('startBtn').onclick=()=>{if(showRead())speakFrom(0)};
 $('playBtn').onclick=toggle;
 $('restartBtn').onclick=restart;
-$('slower').onclick=()=>timerMode?setDur(durSec-10):setRate(rate-.1);
-$('faster').onclick=()=>timerMode?setDur(durSec+10):setRate(rate+.1);
+$('slower').onclick=()=>timerMode?setWpm(wpm-10):setRate(rate-.1);
+$('faster').onclick=()=>timerMode?setWpm(wpm+10):setRate(rate+.1);
 $('fsDown').onclick=()=>setFs(fs-4);
 $('fsUp').onclick=()=>setFs(fs+4);
 $('mirrorBtn').onclick=()=>{mirror=!mirror;$('pt').classList.toggle('mirror',mirror);$('mirrorBtn').setAttribute('aria-pressed',String(mirror));save()};
@@ -473,20 +470,19 @@ window.addEventListener('resize',()=>{if(!$('read').hidden){fitRead();padPrompte
 document.addEventListener('keydown',e=>{
   if($('read').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();toggle()}
-  else if(e.key==='ArrowUp'){e.preventDefault();timerMode?setDur(durSec-10):setRate(rate+.1)}
-  else if(e.key==='ArrowDown'){e.preventDefault();timerMode?setDur(durSec+10):setRate(rate-.1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();timerMode?setWpm(wpm+10):setRate(rate+.1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();timerMode?setWpm(wpm-10):setRate(rate-.1)}
 });
 window.addEventListener('pagehide',()=>{if(synth)try{synth.cancel()}catch(e){}});
 
-$('tmin').oninput=readDurInputs;$('tsec').oninput=readDurInputs;
-$('tmin').onchange=syncDur;$('tsec').onchange=syncDur;
-$('tPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){durSec=+b.dataset.v;syncDur();save()}});
+$('sspeed').oninput=e=>setWpm(+e.target.value);
+$('sPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWpm(+b.dataset.v)});
 $('modePre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 
 /* ---------------- mulai ---------------- */
 load();
 if(!supported){$('nosynth').hidden=false;['gender','lang','voice','test','refresh'].forEach(id=>{const e=$(id);e.querySelectorAll?e.querySelectorAll('button').forEach(b=>b.disabled=true):0;e.disabled=true})}
 else{loadVoices();synth.onvoiceschanged=loadVoices;pollVoices()}
-setRate(rate);setPitch(pitch);setPause(pauseBase);$('expr').checked=expressive;$('smart').checked=smart;setMode(timerMode?'timer':'voice');syncDur();
+setRate(rate);setPitch(pitch);setPause(pauseBase);$('expr').checked=expressive;$('smart').checked=smart;setMode(timerMode?'timer':'voice');syncSpeed();
 </script>
 <script src="/hive.js" defer></script></body></html>
