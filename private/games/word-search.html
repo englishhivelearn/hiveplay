@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Search · Hive Play</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hive.css">
+<style>
+main.ws-main{max-width:1200px}
+.ws-card{border:1px solid var(--line);border-radius:26px;background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:18px 22px 22px;margin-top:16px;text-align:left}
+.ws-card h2{margin:0 0 4px;font-family:Fredoka,sans-serif;font-size:24px}
+.ws-card .lead{margin:0 0 12px;color:var(--mute);font-size:16px}
+.ws-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ws-cols .ws-card{margin-top:16px}
+@media (max-width:860px){.ws-cols{grid-template-columns:1fr}}
+.ws-lbl{display:block;margin:16px 0 6px;font-family:Fredoka,sans-serif;font-weight:700;color:var(--mute);font-size:15px}
+.ws-card .chips{margin-top:0}
+.ws-in{border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px;font:700 16px Nunito,sans-serif;min-width:0;max-width:100%}
+.ws-in:focus-visible,#words:focus-visible{outline:3px solid var(--b4);outline-offset:2px}
+#words{width:100%;box-sizing:border-box;min-height:190px;resize:vertical;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:14px 16px;font:700 19px/1.5 Nunito,sans-serif}
+.ws-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ws-row .grow{flex:1}
+.ws-hint{color:var(--mute);font-size:15px;margin:6px 0 0}
+.ws-warn{color:var(--bad-ink);font-weight:700}
+.ws-sm{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:99px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.ws-sm:hover{border-color:var(--ring)}
+.ws-sm.pri{background:linear-gradient(100deg,var(--b1),var(--b2));color:var(--on);border-color:transparent}
+.ws-rng{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ws-rng input[type=range]{flex:1 1 200px;min-width:120px;accent-color:var(--ring)}
+.ws-rng b{min-width:4.6em;font-family:Fredoka,sans-serif;font-size:18px}
+.ws-opt{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--ink);font-size:17px;cursor:pointer}
+.ws-opt input{width:20px;height:20px;accent-color:var(--ring)}
+.dirpad{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+.dirpad button{height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--mute);font-size:24px;cursor:pointer;font-family:Nunito,sans-serif;font-weight:800}
+.dirpad button.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:var(--on);border-color:transparent}
+.dirpad .ctr{display:grid;place-items:center;font-size:13px;color:var(--mute);font-weight:700}
+.dirwrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.tn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tn input{flex:1 1 130px}
+.ws-err{color:var(--bad-ink);font-weight:700;min-height:1.4em;margin:12px 0 0;text-align:center}
+#startBtn{font-size:22px;padding:14px 40px;margin-top:6px}
+[hidden]{display:none!important}
+
+/* ---------- layar main ---------- */
+.ws-wrap{position:relative}
+.ws-bar{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 6px}
+.ws-info{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;font-family:Fredoka,sans-serif;font-size:22px}
+.ws-info small{font-size:16px;color:var(--mute);font-weight:500}
+#timer{padding:2px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+#timer.low{color:var(--bad-ink);animation:wspulse .8s ease-in-out infinite}
+.ws-teams{display:flex;gap:8px;flex-wrap:wrap}
+.tm{display:inline-flex;gap:8px;align-items:center;padding:5px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-family:Fredoka,sans-serif;font-weight:700;font-size:17px}
+.tm i{width:12px;height:12px;border-radius:50%;background:var(--tc)}
+.tm b{font-size:20px}
+.tm.on{border-color:var(--tc);box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 30%,transparent)}
+.ws-tools{display:flex;gap:6px;flex-wrap:wrap}
+.ws-body{position:relative;display:flex;gap:18px;align-items:flex-start;margin-top:6px}
+.ws-gridbox{flex:1 1 auto;min-width:0;display:flex;justify-content:center}
+.bwrap{--cell:40px;position:relative;width:calc(var(--cell)*var(--n));height:calc(var(--cell)*var(--n));border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);box-sizing:content-box;padding:0}
+.board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),var(--cell));grid-auto-rows:var(--cell);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;z-index:2}
+.c{display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:calc(var(--cell)*.56);line-height:1;color:var(--ink);border-radius:calc(var(--cell)*.22)}
+.c.f{color:#1a1b4b}
+.c.anc{outline:3px solid var(--ring);outline-offset:-4px}
+@media (hover:hover){.c:hover{background:color-mix(in srgb,var(--b1) 24%,transparent)}}
+svg.ovl{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.fl{stroke-width:.8;stroke-linecap:round;opacity:.85}
+.fl.pulse{animation:flp .7s ease-out}
+.rv{stroke:var(--mute);stroke-width:.8;stroke-linecap:round;opacity:.3}
+.sl{stroke-width:.8;stroke-linecap:round;stroke:var(--accent);opacity:.38}
+.sl.bad{stroke:#ff5d73;opacity:.55}
+.hc{fill:none;stroke:var(--ring);stroke-width:.12;animation:hcp .8s ease-in-out infinite}
+@keyframes hcp{50%{transform:scale(1.25)}}
+@keyframes flp{0%{stroke-width:1.2;opacity:1}}
+@keyframes wspulse{50%{opacity:.5}}
+.ws-list{flex:0 0 270px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:14px 16px;max-height:calc(100vh - 160px);overflow:auto;text-align:left}
+.ws-list h3{margin:0 0 8px;font-family:Fredoka,sans-serif;font-size:20px}
+.ws-list ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ws-list li{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;border:1px solid var(--line);font-family:Fredoka,sans-serif;font-weight:500;font-size:19px;line-height:1.25}
+.ws-list li .dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.ws-list li.done{background:color-mix(in srgb,var(--good) 55%,transparent);cursor:pointer}
+.ws-list li.done span.t{text-decoration:line-through;text-decoration-thickness:2px;opacity:.8}
+.ws-list li.done .dot{border-color:transparent;background:var(--wc)}
+.ws-list li small{color:var(--mute);font-weight:500;font-size:14px;margin-left:auto;white-space:nowrap}
+.ws-list .hid{color:var(--mute);margin:0}
+.ws-msg{min-height:1.7em;margin:10px 0 0;text-align:center;font-family:Fredoka,sans-serif;font-size:22px;color:var(--ink)}
+.ws-msg.good{color:var(--good-ink)}.ws-msg.bad{color:var(--bad-ink)}
+.ws-ov{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px;animation:ovin .35s both}
+.ws-ov .box{max-width:460px;width:100%;text-align:center;border:1px solid var(--line);border-radius:28px;background:var(--card);box-shadow:var(--shadow);padding:24px 26px}
+.ws-ov h2{margin:0 0 6px;font-family:Fredoka,sans-serif;font-size:clamp(28px,5vw,42px)}
+.ws-ov p{margin:6px 0;color:var(--mute);font-size:18px}
+.ws-ov .rank{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.ws-ov .rank div{display:flex;justify-content:space-between;gap:12px;padding:6px 14px;border-radius:14px;border:1px solid var(--line);font-family:Fredoka,sans-serif;font-size:20px}
+.ws-ov .rank div.win{background:color-mix(in srgb,var(--b3) 45%,var(--card));border-color:var(--b3)}
+.ws-ov .row{margin-top:14px}
+@keyframes ovin{from{opacity:0}}
+.ws-wrap:fullscreen{background:var(--bg);display:flex;flex-direction:column;height:100vh;padding:12px 18px;box-sizing:border-box;overflow:auto}
+.ws-wrap:fullscreen .ws-body{flex:1;min-height:0}
+.ws-wrap:fullscreen .ws-gridbox{align-self:stretch;overflow:hidden;align-items:center}
+.ws-wrap:fullscreen .ws-list{max-height:100%}
+@media (max-width:860px){.ws-body{flex-direction:column;align-items:stretch}.ws-list{flex:0 0 auto;max-height:none}}
+@media (prefers-reduced-motion:reduce){.hc,.fl.pulse,#timer.low,.ws-ov{animation:none}}
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .mesh,.top,.hp-snd,#setup,.ws-bar,.ws-msg,.ws-ov,svg .sl,svg .hc{display:none!important}
+  main.ws-main{max-width:none;padding:0}
+  .ws-body{display:block}
+  .ws-gridbox{display:block}
+  .bwrap{margin:0 auto 18px;box-shadow:none;border:2px solid #000;background:#fff}
+  .c{color:#000!important;font-size:calc(var(--cell)*.56)}
+  .ws-list{border:0;max-height:none;background:#fff;box-shadow:none}
+  .ws-list ul{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ws-list li{border:0;color:#000}
+  .fl{opacity:.5}
+}
+</style></head>
+<body>
+<div class="top"><a class="back" href="/">← Back</a></div>
+<main class="ws-main">
+
+<!-- =================== PENGATURAN GURU =================== -->
+<section id="setup">
+  <h1 class="rise">Word Search</h1>
+  <p class="sub rise" style="--i:1">Type your own words, choose how hard the puzzle is, then let students drag a line across the letters. The game checks every answer by itself.</p>
+
+  <div class="ws-card rise" style="--i:2">
+    <h2>1. Words</h2>
+    <p class="lead">One word per line. You can add an optional clue after a bar, like <b>cat | says meow</b>.</p>
+    <textarea id="words" placeholder="apple&#10;banana&#10;mango | a sweet orange fruit&#10;grape"></textarea>
+    <div class="ws-row"><span id="wcount" class="ws-hint" style="margin:0"></span><span class="grow"></span>
+      <span class="ws-hint" style="margin:0">Examples:</span>
+      <button class="ws-sm" data-ex="Animals" type="button">Animals</button><button class="ws-sm" data-ex="Colors" type="button">Colors</button><button class="ws-sm" data-ex="Fruits" type="button">Fruits</button><button class="ws-sm" data-ex="Classroom" type="button">Classroom</button><button class="ws-sm" data-ex="Family" type="button">Family</button><button class="ws-sm" data-ex="" type="button">Clear</button></div>
+    <div class="ws-row">
+      <input class="ws-in" id="setName" type="text" maxlength="30" placeholder="Name this word set" aria-label="Name for this word set">
+      <button class="ws-sm pri" id="saveSet" type="button">💾 Save set</button>
+      <span class="grow"></span>
+      <select class="ws-in" id="setList" aria-label="Saved sets"></select>
+      <button class="ws-sm" id="loadSet" type="button">Load</button>
+      <button class="ws-sm" id="delSet" type="button">Delete</button>
+    </div>
+    <p class="ws-hint">Saved sets keep the words and all settings below. They stay on this device.</p>
+  </div>
+
+  <div class="ws-cols">
+    <div class="ws-card">
+      <h2>2. Puzzle</h2>
+      <span class="ws-lbl" style="margin-top:8px">Grid size</span>
+      <div class="chips" id="sizeMode"><button data-v="auto" type="button">Auto (fits the words)</button><button data-v="custom" type="button">Custom</button></div>
+      <div class="ws-rng" id="sizeRow" style="margin-top:10px"><input type="range" id="size" min="6" max="25" step="1" value="12" aria-label="Grid size"><b id="sizeV">12 × 12</b></div>
+      <p class="ws-hint" id="sizeNote"></p>
+
+      <span class="ws-lbl">Directions the words can go</span>
+      <div class="dirwrap">
+        <div class="dirpad" id="dirpad" role="group" aria-label="Directions"></div>
+        <div class="chips" id="dirPre" style="flex-direction:column;align-items:stretch"><button data-p="easy" type="button">Easy · → ↓</button><button data-p="med" type="button">Medium · → ↓ ↘ ↗</button><button data-p="hard" type="button">Hard · all 8</button></div>
+      </div>
+
+      <span class="ws-lbl">Filler letters</span>
+      <div class="chips" id="fillMode"><button data-v="random" type="button">Random letters</button><button data-v="words" type="button">From your words (harder)</button></div>
+
+      <span class="ws-lbl">Word list on screen</span>
+      <div class="chips" id="listMode"><button data-v="words" type="button">Show words</button><button data-v="clues" type="button">Show clues</button><button data-v="blanks" type="button">Letter blanks</button><button data-v="hidden" type="button">Hide list</button></div>
+      <p class="ws-hint" id="listNote"></p>
+      <label class="ws-opt"><input type="checkbox" id="hints"> Allow the Hint button</label>
+    </div>
+
+    <div class="ws-card">
+      <h2>3. Game</h2>
+      <span class="ws-lbl" style="margin-top:8px">Timer</span>
+      <div class="chips" id="timerMode"><button data-v="off" type="button">No timer</button><button data-v="down" type="button">Countdown</button><button data-v="up" type="button">Stopwatch</button></div>
+      <div class="ws-rng" id="minsRow" style="margin-top:10px"><input type="range" id="mins" min="1" max="30" step="1" value="5" aria-label="Minutes"><b id="minsV">5 min</b></div>
+
+      <span class="ws-lbl">Teams</span>
+      <div class="chips" id="teamMode"><button data-v="0" type="button">Whole class</button><button data-v="2" type="button">2 teams</button><button data-v="3" type="button">3 teams</button><button data-v="4" type="button">4 teams</button></div>
+      <div id="teamBox">
+        <div class="tn" id="tnames"></div>
+        <span class="ws-lbl">Who plays next</span>
+        <div class="chips" id="passMode"><button data-v="wrong" type="button">Switch after a wrong line</button><button data-v="always" type="button">Switch after every line</button></div>
+        <span class="ws-lbl">Points</span>
+        <div class="chips" id="ptsMode"><button data-v="word" type="button">1 per word</button><button data-v="letter" type="button">1 per letter</button></div>
+      </div>
+      <p class="ws-hint" style="margin-top:16px">Tip: students can drag a line across the letters, or tap the first letter and then the last letter.</p>
+    </div>
+  </div>
+
+  <div class="ws-err" id="serr" role="alert"></div>
+  <div style="text-align:center"><button class="btn" id="startBtn" type="button">▶ Create puzzle</button></div>
+</section>
+
+<!-- =================== PERMAINAN =================== -->
+<section id="play" hidden>
+  <div class="ws-wrap" id="wrap">
+    <div class="ws-bar">
+      <div class="ws-info"><span><b id="fcount">0 / 0</b> <small>found</small></span><span id="timer" hidden></span></div>
+      <div class="ws-teams" id="teams"></div>
+      <div class="ws-tools">
+        <button class="ws-sm" id="hintBtn" type="button">💡 Hint</button>
+        <button class="ws-sm" id="revBtn" type="button" aria-pressed="false">👁 Answers</button>
+        <button class="ws-sm" id="pauseBtn" type="button">⏸ Pause</button>
+        <button class="ws-sm" id="newBtn" type="button">🔀 New puzzle</button>
+        <button class="ws-sm" id="printBtn" type="button">🖨 Print</button>
+        <button class="ws-sm" id="fsBtn" type="button">⛶ Full screen</button>
+        <button class="ws-sm" id="backBtn" type="button">⚙ Settings</button>
+      </div>
+    </div>
+    <div class="ws-body" id="wbody">
+      <div class="ws-gridbox" id="gridBox">
+        <div class="bwrap" id="bwrap">
+          <svg class="ovl" id="ovl" aria-hidden="true"><g id="gFound"></g><g id="gRev"></g><line id="selL" class="sl" style="display:none"/><circle id="hintC" class="hc" r=".62" style="display:none"/></svg>
+          <div class="board" id="board" role="application" aria-label="Word search grid. Drag across letters to select a word."></div>
+        </div>
+      </div>
+      <aside class="ws-list" id="listBox"><h3>Find these words</h3><ul id="wlist"></ul><p class="hid" id="hidNote" hidden></p></aside>
+      <div class="ws-ov" id="ov" hidden></div>
+    </div>
+    <div class="ws-msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= data & pengaturan ================= */
+const DIRS=[ // urutan sesuai tampilan 3x3
+  {k:'ul',dx:-1,dy:-1,a:'↖'},{k:'u',dx:0,dy:-1,a:'↑'},{k:'ur',dx:1,dy:-1,a:'↗'},
+  {k:'l',dx:-1,dy:0,a:'←'},{k:'c'},{k:'r',dx:1,dy:0,a:'→'},
+  {k:'dl',dx:-1,dy:1,a:'↙'},{k:'d',dx:0,dy:1,a:'↓'},{k:'dr',dx:1,dy:1,a:'↘'}];
+const PRESETS={easy:['r','d'],med:['r','d','dr','ur'],hard:['r','d','dr','ur','l','u','ul','dl']};
+const PAL=['#ff8fb8','#a99bff','#ffd166','#5eead4','#ffab76','#7cc4ff','#c3e76b','#ff8a8a','#d3a8ff','#6ee7b7','#ffb3dc','#93b4ff'];
+const TEAMC=['#8b7bff','#ff7ab6','#ffb02e','#2fd4b4'];
+const EX={
+  Animals:'cat | says meow\ndog | barks and wags its tail\nbird | has wings and feathers\nfish | swims in the water\nrabbit | has long ears\nhorse | you can ride it\ncow | gives us milk\nduck | says quack',
+  Colors:'red\nblue\ngreen\nyellow\npink\npurple\norange\nblack',
+  Fruits:'apple\nbanana\nmango\ngrape\nlemon\npear\nmelon\npeach',
+  Classroom:'desk\nchair\nbook\npencil\nruler\nboard\nbag\nteacher',
+  Family:'mother\nfather\nsister\nbrother\ngrandma\ngrandpa\nuncle\naunt'};
+const DEF={words:'',size:'auto',n:12,dirs:{r:1,d:1,dr:1,ur:0,l:0,u:0,ul:0,dl:0},fill:'random',list:'words',hints:true,points:'word',timer:'off',mins:5,teams:0,tnames:['Team 1','Team 2','Team 3','Team 4'],pass:'wrong'};
+let S=JSON.parse(JSON.stringify(DEF));
+function save(){try{localStorage.setItem('hp-wordsearch',JSON.stringify(S))}catch(e){}}
+function merge(v){
+  const o=JSON.parse(JSON.stringify(DEF));
+  if(!v||typeof v!=='object')return o;
+  for(const k of Object.keys(o)){if(v[k]!==undefined&&k!=='dirs'&&k!=='tnames')o[k]=v[k]}
+  o.dirs=Object.assign({},o.dirs,v.dirs||{});
+  if(Array.isArray(v.tnames))o.tnames=[0,1,2,3].map(i=>String(v.tnames[i]||DEF.tnames[i]).slice(0,20));
+  o.n=clamp(+o.n||12,6,25);o.mins=clamp(+o.mins||5,1,30);o.teams=[0,2,3,4].includes(+o.teams)?+o.teams:0;
+  return o;
+}
+function load(){try{S=merge(JSON.parse(localStorage.getItem('hp-wordsearch')||'null'))}catch(e){S=merge(null)}}
+const dirsOn=()=>DIRS.filter(d=>d.k!=='c'&&S.dirs[d.k]);
+
+/* ================= kata ================= */
+function parseWords(text){
+  const lines=(text.includes('\n')?text.split(/\r?\n/):text.split(/[,;]+/)).map(s=>s.trim()).filter(Boolean);
+  const seen=new Set(),items=[],skipped=[];let cut=0;
+  lines.forEach(line=>{
+    const [w,...rest]=line.split('|'),raw=w.trim(),clue=rest.join('|').trim();
+    const letters=Array.from(raw.toUpperCase()).filter(ch=>/[\p{L}\p{N}]/u.test(ch));
+    if(letters.length<2){skipped.push(raw||line);return}
+    const norm=letters.join('');if(seen.has(norm))return;seen.add(norm);
+    if(items.length>=40){cut++;return}
+    items.push({raw,clue,letters,norm});
+  });
+  return{items,skipped,cut};
+}
+
+/* ================= pembuat teka-teki ================= */
+function build(items,n,dirs){
+  const grid=Array.from({length:n},()=>Array(n).fill('')),placed=[],failed=[];
+  const order=items.slice().sort((a,b)=>b.letters.length-a.letters.length||Math.random()-.5);
+  for(const it of order){
+    const L=it.letters,len=L.length,cands=[];
+    for(const d of dirs)for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const er=r+d.dy*(len-1),ec=c+d.dx*(len-1);
+      if(er<0||er>=n||ec<0||ec>=n)continue;
+      let ok=true;
+      for(let k=0;k<len;k++){const g=grid[r+d.dy*k][c+d.dx*k];if(g&&g!==L[k]){ok=false;break}}
+      if(ok)cands.push({r,c,d});
+    }
+    if(!cands.length){failed.push(it);continue}
+    const p=cands[Math.floor(Math.random()*cands.length)];
+    for(let k=0;k<len;k++)grid[p.r+p.d.dy*k][p.c+p.d.dx*k]=L[k];
+    placed.push({it,r:p.r,c:p.c,dx:p.d.dx,dy:p.d.dy});
+  }
+  return{grid,placed,failed,n};
+}
+function generate(items){
+  const dirs=dirsOn(),maxLen=Math.max(...items.map(i=>i.letters.length)),total=items.reduce((s,i)=>s+i.letters.length,0);
+  let res=null;
+  if(S.size==='auto'){
+    for(let n=Math.max(maxLen,Math.ceil(Math.sqrt(total*1.8)),6);n<=30&&!res;n++){
+      for(let t=0;t<6;t++){const r=build(items,n,dirs);if(!r.failed.length){res=r;break}if(n===30&&(!res||r.failed.length<res.failed.length))res=r}
+    }
+  }else{
+    for(let t=0;t<14;t++){const r=build(items,S.n,dirs);if(!res||r.failed.length<res.failed.length)res=r;if(!res.failed.length)break}
+  }
+  // huruf pengisi
+  const extra=[...new Set(items.flatMap(i=>i.letters))].filter(ch=>!/[A-Z]/.test(ch));
+  const pool=S.fill==='words'?items.flatMap(i=>i.letters):'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(extra);
+  for(let r=0;r<res.n;r++)for(let c=0;c<res.n;c++)if(!res.grid[r][c])res.grid[r][c]=pool[Math.floor(Math.random()*pool.length)];
+  return res;
+}
+
+/* ================= UI pengaturan ================= */
+const paints=[];
+function chips(id,key,cast,after){
+  const box=$(id),paint=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(S[key])===b.dataset.v));
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=cast?cast(b.dataset.v):b.dataset.v;paint();save();refresh();after&&after()});
+  paints.push(paint);
+}
+function buildDirpad(){
+  const box=$('dirpad');box.textContent='';
+  DIRS.forEach(d=>{
+    if(d.k==='c'){const c=document.createElement('div');c.className='ctr';c.id='dirCount';box.appendChild(c);return}
+    const b=document.createElement('button');b.type='button';b.textContent=d.a;b.dataset.k=d.k;b.setAttribute('aria-label','Direction '+d.a);
+    b.onclick=()=>{S.dirs[d.k]=S.dirs[d.k]?0:1;paintDirs();save();refresh()};box.appendChild(b);
+  });
+  $('dirPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    const on=PRESETS[b.dataset.p];DIRS.forEach(d=>{if(d.k!=='c')S.dirs[d.k]=on.includes(d.k)?1:0});paintDirs();save();refresh()});
+}
+function paintDirs(){
+  document.querySelectorAll('#dirpad button').forEach(b=>b.classList.toggle('on',!!S.dirs[b.dataset.k]));
+  const cur=dirsOn().map(d=>d.k).sort().join();
+  document.querySelectorAll('#dirPre button').forEach(b=>b.classList.toggle('on',PRESETS[b.dataset.p].slice().sort().join()===cur));
+  $('dirCount').textContent=dirsOn().length+' of 8';
+}
+function renderTeamNames(){
+  const box=$('tnames');box.textContent='';
+  for(let i=0;i<S.teams;i++){
+    const inp=document.createElement('input');inp.className='ws-in';inp.type='text';inp.maxLength=20;inp.value=S.tnames[i];inp.setAttribute('aria-label','Name of team '+(i+1));
+    inp.style.borderColor=TEAMC[i];inp.oninput=()=>{S.tnames[i]=inp.value||DEF.tnames[i];save()};box.appendChild(inp);
+  }
+}
+function refresh(){
+  const p=parseWords($('words').value),n=p.items.length;
+  const maxLen=n?Math.max(...p.items.map(i=>i.letters.length)):0;
+  let t=n?`${n} word${n===1?'':'s'} ready`:'No words yet';
+  if(p.skipped.length)t+=` · skipped ${p.skipped.length} (needs 2+ letters)`;
+  if(p.cut)t+=` · only the first 40 words are used`;
+  $('wcount').textContent=t;
+  $('sizeRow').hidden=S.size!=='custom';
+  $('sizeV').textContent=S.n+' × '+S.n;$('size').value=S.n;
+  const note=$('sizeNote');note.className='ws-hint';
+  if(S.size==='custom'&&maxLen>S.n){note.textContent=`Your longest word has ${maxLen} letters, but the grid is only ${S.n} wide.`;note.classList.add('ws-warn')}
+  else note.textContent=S.size==='auto'?'The grid grows automatically until every word fits.':n?`Longest word: ${maxLen} letters.`:'';
+  $('listNote').textContent={words:'Students see the words they must find.',clues:'Students see your clue (or blanks if a word has no clue) and must work out the word.',blanks:'Students only see how many letters each word has.',hidden:'Students only see how many words are left. The hardest option.'}[S.list];
+  $('hints').checked=!!S.hints;
+  $('minsRow').hidden=S.timer!=='down';$('mins').value=S.mins;$('minsV').textContent=S.mins+' min';
+  $('teamBox').hidden=S.teams===0;
+  paints.forEach(f=>f());paintDirs();
+}
+function setupInit(){
+  buildDirpad();
+  chips('sizeMode','size');chips('fillMode','fill');chips('listMode','list');chips('timerMode','timer');
+  chips('teamMode','teams',v=>+v,renderTeamNames);chips('passMode','pass');chips('ptsMode','points');
+  $('size').oninput=e=>{S.n=+e.target.value;save();refresh()};
+  $('mins').oninput=e=>{S.mins=+e.target.value;save();refresh()};
+  $('hints').onchange=e=>{S.hints=e.target.checked;save()};
+  $('words').addEventListener('input',()=>{S.words=$('words').value;save();refresh()});
+  document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('words').value=EX[b.dataset.ex]||'';S.words=$('words').value;save();refresh();$('serr').textContent=''});
+  $('words').value=S.words;renderTeamNames();refresh();renderSets();
+}
+/* set tersimpan */
+const SKEY='hp-wordsearch-sets';
+const getSets=()=>{try{const v=JSON.parse(localStorage.getItem(SKEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const putSets=a=>{try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}};
+function renderSets(sel){
+  const a=getSets(),l=$('setList');l.textContent='';
+  if(!a.length){const o=document.createElement('option');o.textContent='No saved sets yet';o.value='';l.appendChild(o)}
+  a.forEach((s,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=s.name;l.appendChild(o)});
+  if(sel!=null)l.value=String(sel);
+  $('loadSet').disabled=$('delSet').disabled=!a.length;
+}
+$('saveSet').onclick=()=>{
+  const name=$('setName').value.trim();
+  if(!name){$('serr').textContent='Give the set a name first.';$('setName').focus();return}
+  S.words=$('words').value;save();const a=getSets(),snap=JSON.parse(JSON.stringify(S)),i=a.findIndex(s=>s.name.toLowerCase()===name.toLowerCase());
+  if(i>=0)a[i]={name,data:snap};else a.push({name,data:snap});
+  putSets(a);renderSets(i>=0?i:a.length-1);$('serr').textContent='';$('setName').value='';
+};
+$('loadSet').onclick=()=>{
+  const s=getSets()[+$('setList').value];if(!s)return;
+  S=merge(s.data);save();$('words').value=S.words;renderTeamNames();refresh();$('serr').textContent='';
+};
+$('delSet').onclick=()=>{const a=getSets(),i=+$('setList').value;if(!a[i])return;a.splice(i,1);putSets(a);renderSets()};
+
+/* ================= permainan ================= */
+let G=null,W=[],phase='idle',turn=0,scores=[0,0,0,0],drag=null,anchor=null,revealOn=false;
+let tmr=0,tLast=0,elapsed=0,hintT=0;
+const board=$('board'),SV='http://www.w3.org/2000/svg';
+
+function startGame(){
+  const p=parseWords($('words').value);
+  if(!p.items.length){$('serr').textContent='Add at least one word with 2 or more letters.';$('words').focus();return}
+  if(!dirsOn().length){$('serr').textContent='Choose at least one direction for the words.';return}
+  $('serr').textContent='';S.words=$('words').value;save();
+  $('setup').hidden=true;$('play').hidden=false;
+  newPuzzle(p.items);
+}
+let ITEMS=[];
+function newPuzzle(items){
+  if(items)ITEMS=items;
+  G=generate(ITEMS);
+  W=ITEMS.map((it,i)=>({it,idx:i,found:false,team:-1,line:null,placed:G.placed.find(p=>p.it===it)||null}));
+  turn=0;scores=[0,0,0,0];anchor=null;drag=null;revealOn=false;elapsed=0;
+  $('revBtn').setAttribute('aria-pressed','false');
+  buildBoard();renderList();renderTeams();paintCount();paintTimer();setMsg('');
+  $('hintBtn').hidden=!S.hints;
+  clearInterval(tmr);tmr=0;
+  const missing=G.failed.map(i=>i.raw).join(', ');
+  phase='ready';
+  showOverlay('ready',missing);
+  fit();
+}
+function buildBoard(){
+  const n=G.n;$('bwrap').style.setProperty('--n',n);board.style.setProperty('--n',n);
+  $('ovl').setAttribute('viewBox',`0 0 ${n} ${n}`);
+  $('gFound').textContent='';$('gRev').textContent='';$('selL').style.display='none';$('hintC').style.display='none';
+  const frag=document.createDocumentFragment();
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){const d=document.createElement('div');d.className='c';d.textContent=G.grid[r][c];frag.appendChild(d)}
+  board.textContent='';board.appendChild(frag);
+}
+const cellEl=(r,c)=>board.children[r*G.n+c];
+function fit(){
+  if(!G||$('play').hidden)return;
+  const box=$('gridBox'),w=box.clientWidth;
+  const h=document.fullscreenElement?box.clientHeight:Math.max(300,innerHeight-box.getBoundingClientRect().top-70);
+  const cell=Math.floor(clamp(Math.min(w,h)/G.n,16,76));
+  $('bwrap').style.setProperty('--cell',cell+'px');
+}
+new ResizeObserver(fit).observe($('gridBox'));
+addEventListener('resize',fit);
+document.addEventListener('fullscreenchange',()=>{$('fsBtn').textContent=document.fullscreenElement?'✕ Exit full screen':'⛶ Full screen';setTimeout(fit,80)});
+
+/* daftar kata */
+function dispText(w){
+  if(w.found)return esc(w.it.raw);
+  const L=w.it.letters.length;
+  if(S.list==='clues')return (w.it.clue?esc(w.it.clue):blanks(L))+' <small>'+L+'</small>';
+  if(S.list==='blanks')return blanks(L);
+  return esc(w.it.raw);
+}
+const blanks=L=>'<span style="letter-spacing:.14em">'+'_ '.repeat(L).trim()+'</span>';
+function renderList(){
+  const ul=$('wlist');ul.textContent='';
+  const hidden=S.list==='hidden';
+  $('hidNote').hidden=!hidden;ul.hidden=hidden;
+  $('hidNote').textContent=W.filter(w=>!w.found).length+' word'+(W.length===1?'':'s')+' left to find.';
+  W.forEach(w=>{
+    if(hidden&&!w.found)return;
+    const li=document.createElement('li');li.className=w.found?'done':'';
+    if(w.found)li.style.setProperty('--wc',PAL[w.idx%PAL.length]);
+    li.innerHTML='<span class="dot"></span><span class="t">'+dispText(w)+'</span>';
+    if(w.found){
+      if(S.teams>0&&w.team>=0)li.insertAdjacentHTML('beforeend','<small style="color:'+TEAMC[w.team]+'">● '+esc(S.tnames[w.team])+'</small>');
+      li.onclick=()=>pulse(w);
+    }
+    ul.appendChild(li);
+  });
+}
+function pulse(w){const l=w.lineEl;if(!l)return;l.classList.remove('pulse');void l.getBBox();l.classList.add('pulse')}
+function renderTeams(){
+  const box=$('teams');box.textContent='';
+  for(let i=0;i<S.teams;i++){
+    const d=document.createElement('div');d.className='tm'+(i===turn&&phase!=='over'?' on':'');d.style.setProperty('--tc',TEAMC[i]);
+    d.innerHTML='<i></i>'+esc(S.tnames[i])+' <b>'+scores[i]+'</b>';box.appendChild(d);
+  }
+}
+const paintCount=()=>{$('fcount').textContent=W.filter(w=>w.found).length+' / '+W.length};
+function setMsg(t,cls){const m=$('msg');m.textContent=t;m.className='ws-msg '+(cls||'')}
+
+/* garis */
+function line(g,r0,c0,r1,c1,cls,color){
+  const l=document.createElementNS(SV,'line');
+  l.setAttribute('x1',c0+.5);l.setAttribute('y1',r0+.5);l.setAttribute('x2',c1+.5);l.setAttribute('y2',r1+.5);
+  l.setAttribute('class',cls);if(color)l.style.stroke=color;g.appendChild(l);return l;
+}
+function paintReveal(){
+  const g=$('gRev');g.textContent='';
+  if(!revealOn)return;
+  W.forEach(w=>{if(!w.found&&w.placed){const p=w.placed,L=w.it.letters.length;line(g,p.r,p.c,p.r+p.dy*(L-1),p.c+p.dx*(L-1),'rv')}});
+}
+
+/* pilihan lewat tarik garis */
+function pt(e){
+  const r=board.getBoundingClientRect(),cell=r.width/G.n;
+  return{x:clamp((e.clientX-r.left)/cell,0,G.n-.001),y:clamp((e.clientY-r.top)/cell,0,G.n-.001)};
+}
+function snap(s,x,y){
+  const vx=x-(s.c+.5),vy=y-(s.r+.5);
+  if(Math.hypot(vx,vy)<.55)return{r:s.r,c:s.c};
+  const a=Math.round(Math.atan2(vy,vx)/(Math.PI/4)),dx=Math.round(Math.cos(a*Math.PI/4)),dy=Math.round(Math.sin(a*Math.PI/4));
+  let k=Math.round((vx*dx+vy*dy)/(dx*dx+dy*dy));
+  const kx=dx>0?G.n-1-s.c:dx<0?s.c:Infinity,ky=dy>0?G.n-1-s.r:dy<0?s.r:Infinity;
+  k=clamp(k,0,Math.min(kx,ky));
+  return{r:s.r+dy*k,c:s.c+dx*k};
+}
+const aligned=(a,b)=>{const dr=Math.abs(a.r-b.r),dc=Math.abs(a.c-b.c);return dr===0||dc===0||dr===dc};
+function showSel(s,e,bad){const l=$('selL');l.setAttribute('x1',s.c+.5);l.setAttribute('y1',s.r+.5);l.setAttribute('x2',e.c+.5);l.setAttribute('y2',e.r+.5);l.setAttribute('class','sl'+(bad?' bad':''));l.style.display='block'}
+const hideSel=()=>{$('selL').style.display='none'};
+function setAnchor(a){document.querySelectorAll('.c.anc').forEach(x=>x.classList.remove('anc'));if(a)cellEl(a.r,a.c).classList.add('anc')}
+
+board.addEventListener('pointerdown',e=>{
+  if(phase!=='play')return;e.preventDefault();
+  const p=pt(e),s={r:Math.floor(p.y),c:Math.floor(p.x)};
+  try{board.setPointerCapture(e.pointerId)}catch(_){}
+  drag={s,e:s,moved:false};
+  if(!anchor)showSel(s,s);
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pt(e),en=snap(drag.s,p.x,p.y);
+  if(en.r!==drag.e.r||en.c!==drag.e.c||en.r!==drag.s.r||en.c!==drag.s.c)drag.moved=true;
+  drag.e=en;showSel(drag.s,en);
+});
+function endDrag(e,cancel){
+  if(!drag)return;const d=drag;drag=null;hideSel();
+  if(cancel||phase!=='play')return;
+  if(d.moved&&(d.s.r!==d.e.r||d.s.c!==d.e.c)){anchor=null;setAnchor(null);submit(d.s,d.e);return}
+  const s=d.s; // ketukan biasa: ketuk huruf pertama lalu huruf terakhir
+  if(!anchor){anchor=s;setAnchor(s)}
+  else if(anchor.r===s.r&&anchor.c===s.c){anchor=null;setAnchor(null)}
+  else if(aligned(anchor,s)){const a=anchor;anchor=null;setAnchor(null);submit(a,s)}
+  else{anchor=s;setAnchor(s)}
+}
+board.addEventListener('pointerup',e=>endDrag(e,false));
+board.addEventListener('pointercancel',e=>endDrag(e,true));
+
+function submit(s,e){
+  const dr=Math.sign(e.r-s.r),dc=Math.sign(e.c-s.c),len=Math.max(Math.abs(e.r-s.r),Math.abs(e.c-s.c))+1,cells=[];
+  for(let k=0;k<len;k++)cells.push([s.r+dr*k,s.c+dc*k]);
+  const str=cells.map(([r,c])=>G.grid[r][c]).join(''),rev=Array.from(str).reverse().join('');
+  const w=W.find(x=>!x.found&&(x.it.norm===str||x.it.norm===rev));
+  if(w){found(w,s,e,cells);return}
+  if(W.some(x=>x.found&&(x.it.norm===str||x.it.norm===rev))){setMsg('You already found that word.','');return}
+  // salah
+  showSel(s,e,true);setTimeout(hideSel,420);
+  window.HP&&HP.no();setMsg('Not on the list. Try again!','bad');
+  if(S.teams>0){turn=(turn+1)%S.teams;renderTeams()}
+}
+function found(w,s,e,cells){
+  w.found=true;w.team=S.teams>0?turn:-1;
+  w.lineEl=line($('gFound'),s.r,s.c,e.r,e.c,'fl pulse',PAL[w.idx%PAL.length]);
+  cells.forEach(([r,c])=>cellEl(r,c).classList.add('f'));
+  if(S.teams>0){scores[turn]+=S.points==='letter'?w.it.letters.length:1}
+  window.HP&&HP.match();
+  setMsg('✔ '+w.it.raw+'!','good');
+  paintCount();renderList();paintReveal();
+  if(S.teams>0&&S.pass==='always')turn=(turn+1)%S.teams;
+  renderTeams();
+  if(W.every(x=>x.found))finish('win');
+}
+
+/* hint, jawaban, jeda */
+$('hintBtn').onclick=()=>{
+  if(phase!=='play')return;
+  const left=W.filter(w=>!w.found&&w.placed);if(!left.length)return;
+  const w=left[Math.floor(Math.random()*left.length)],c=$('hintC');
+  c.setAttribute('cx',w.placed.c+.5);c.setAttribute('cy',w.placed.r+.5);c.style.display='block';
+  clearTimeout(hintT);hintT=setTimeout(()=>c.style.display='none',3200);
+  setMsg('Hint: a word starts at the circled letter.','');
+};
+$('revBtn').onclick=()=>{revealOn=!revealOn;$('revBtn').setAttribute('aria-pressed',String(revealOn));paintReveal()};
+$('pauseBtn').onclick=()=>{if(phase==='play'){phase='paused';showOverlay('paused')}};
+$('newBtn').onclick=()=>newPuzzle();
+$('printBtn').onclick=()=>window.print();
+$('fsBtn').onclick=()=>{const w=$('wrap');if(document.fullscreenElement)document.exitFullscreen();else if(w.requestFullscreen)w.requestFullscreen().catch(()=>{})};
+$('backBtn').onclick=()=>{
+  clearInterval(tmr);tmr=0;phase='idle';if(document.fullscreenElement)document.exitFullscreen();
+  $('play').hidden=true;$('setup').hidden=false;window.scrollTo(0,0);
+};
+$('startBtn').onclick=startGame;
+
+/* timer */
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function paintTimer(){
+  const t=$('timer');
+  if(S.timer==='off'){t.hidden=true;return}
+  t.hidden=false;
+  if(S.timer==='up'){t.textContent='⏱ '+fmt(elapsed);t.classList.remove('low')}
+  else{const left=S.mins*60000-elapsed;t.textContent='⏳ '+fmt(left);t.classList.toggle('low',left<=10000&&phase==='play')}
+}
+function tick(){
+  const now=performance.now();
+  if(phase==='play')elapsed+=now-tLast;
+  tLast=now;paintTimer();
+  if(S.timer==='down'&&phase==='play'&&elapsed>=S.mins*60000)finish('time');
+}
+function beginPlay(){
+  phase='play';tLast=performance.now();
+  if(!tmr)tmr=setInterval(tick,200);
+  hideOverlay();renderTeams();paintTimer();
+}
+
+/* layar penutup */
+function hideOverlay(){$('ov').hidden=true;$('ov').textContent=''}
+function showOverlay(kind,extra){
+  const ov=$('ov');ov.hidden=false;
+  const btn=(id,t,cls)=>`<button class="${cls||'btn'}" id="${id}" type="button">${t}</button>`;
+  let h='';
+  if(kind==='ready'){
+    const n=W.length;
+    h=`<div class="box"><h2>Ready?</h2><p>Find <b>${n}</b> word${n===1?'':'s'} in the grid.</p>`
+     +(S.timer==='down'?`<p>You have <b>${S.mins} minute${S.mins===1?'':'s'}</b>.</p>`:'')
+     +(S.teams>0?`<p>${esc(S.tnames[0])} goes first.</p>`:'')
+     +(extra?`<p class="ws-warn">Could not fit: ${esc(extra)}. Try a bigger grid or more directions.</p>`:'')
+     +`<div class="row">${btn('goBtn','▶ Start')}</div></div>`;
+  }else if(kind==='paused'){
+    h=`<div class="box"><h2>Paused</h2><div class="row">${btn('goBtn','▶ Resume')}</div></div>`;
+  }else{
+    const done=W.filter(w=>w.found).length,tm=S.timer==='up'?` in <b>${fmt(elapsed)}</b>`:'';
+    let rank='';
+    if(S.teams>0){
+      const order=[...Array(S.teams).keys()].sort((a,b)=>scores[b]-scores[a]),top=scores[order[0]];
+      rank='<div class="rank">'+order.map(i=>`<div class="${scores[i]===top&&top>0?'win':''}"><span style="color:${TEAMC[i]}">● ${esc(S.tnames[i])}</span><b>${scores[i]}</b></div>`).join('')+'</div>';
+    }
+    if(kind==='win')h=`<div class="box"><h2>🎉 All words found!</h2><p>${done} of ${W.length}${tm}</p>${rank}`;
+    else h=`<div class="box"><h2>⏰ Time’s up!</h2><p>${done} of ${W.length} words found.</p>${rank}`;
+    h+=`<div class="row">${btn('againBtn','🔀 Play again')}${btn('viewBtn','View the grid','btn alt')}${btn('setBtn','⚙ Settings','btn alt')}</div></div>`;
+  }
+  ov.innerHTML=h;
+  const go=$('goBtn');if(go)go.onclick=()=>{if(phase==='paused'){tLast=performance.now();phase='play';hideOverlay()}else beginPlay()};
+  const ag=$('againBtn');if(ag)ag.onclick=()=>newPuzzle();
+  const vw=$('viewBtn');if(vw)vw.onclick=()=>{hideOverlay();revealOn=true;$('revBtn').setAttribute('aria-pressed','true');paintReveal()};
+  const sb=$('setBtn');if(sb)sb.onclick=()=>$('backBtn').click();
+}
+function finish(kind){
+  phase='over';clearInterval(tmr);tmr=0;paintTimer();renderTeams();
+  if(kind==='win'&&window.HP)HP.win();else if(window.HP)HP.no();
+  showOverlay(kind);
+}
+
+/* ================= mulai ================= */
+load();setupInit();
+</script>
+<script src="/art.js"></script>
+<script src="/hive.js" defer></script>
+</body></html>

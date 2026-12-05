@@ -242,8 +242,6 @@ const svgUrl = (s) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s
 const FISH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><path d="M10 40Q40 4 80 24L112 6V74L80 56Q40 76 10 40Z" fill="#ff8a3d"/><circle cx="34" cy="36" r="5" fill="#fff"/><circle cx="35" cy="36" r="2.5" fill="#222"/><path d="M52 24Q60 40 52 56" stroke="#ffd0a0" stroke-width="4" fill="none"/></svg>';
 const BIRD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><path d="M18 52Q36 22 68 36Q94 26 108 46Q94 60 68 60Q46 76 18 52Z" fill="#5fb3ff"/><path d="M40 44Q62 18 84 38Q64 50 40 44Z" fill="#2f86e0"/><path d="M108 46L120 42L110 52Z" fill="#ffc14d"/><circle cx="94" cy="42" r="3.4" fill="#222"/></svg>';
 const SAMPLES = () => [
-  ['Dog', 'land', 'right', svgUrl(ART.dog)], ['Cat', 'land', 'right', svgUrl(ART.cat)], ['Cow', 'land', 'right', svgUrl(ART.cow)],
-  ['Frog', 'any', 'right', svgUrl(ART.frog)], ['Fish', 'sea', 'left', svgUrl(FISH)], ['Bird', 'air', 'right', svgUrl(BIRD)],
 ].map(([name, habitat, faces, img], i) => ({ id: 'sample-' + i, name, habitat, faces, scale: 1, tol: 28, remove: false, img, orig: null, ar: 1, created: 0, sample: true }));
 
 const S = { theme: 'land', showNames: true, showAll: false, list: [], samples: [], editing: null };
@@ -285,7 +283,7 @@ function applyVisibility() {
   const e = $('empty');
   if (!shown().length) { e.hidden = false; e.textContent = 'Add photos of your students’ drawings to start.'; }
   else if (!n) { e.hidden = false; e.textContent = 'No ' + THEMES[S.theme].label.toLowerCase() + ' animals yet. Change an animal’s world, or tick “Show every animal in every world”.'; }
-  else if (!S.list.length) { e.hidden = false; e.textContent = 'These are sample animals. Press “Add photos” to bring your own drawings to life.'; }
+  else if (!S.list.length) { e.hidden = false; e.textContent = 'Press “Add photos” to bring your own drawings to life.'; }
   else e.hidden = true;
   renderTray();
 }
@@ -363,13 +361,13 @@ function setTheme(t, silent) {
 function renderTray() {
   const tray = $('tray'); tray.textContent = '';
   const list = shown();
-  $('trayTitle').textContent = S.list.length ? 'Your animals (' + S.list.length + ')' : 'Sample animals';
+  $('trayTitle').textContent = S.list.length ? 'Your animals (' + S.list.length + ')' : 'No animals added';
   list.forEach((a) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'aw-thumb' + (visible(a) ? '' : ' dim'); b.setAttribute('aria-label', 'Edit ' + (a.name || 'animal'));
     const im = document.createElement('img'); im.src = a.img; im.alt = '';
     const nm = document.createElement('b'); nm.textContent = a.name || 'No name';
     const hb = document.createElement('span'); hb.textContent = HAB[a.habitat];
-    b.append(im, nm, hb); b.onclick = () => (a.sample ? say('These are sample animals. Add your own photos to edit them.', '') : openEditor(a));
+    b.append(im, nm, hb); b.onclick = () => (a.sample ? say('Add your own photos to edit them.', '') : openEditor(a));
     tray.appendChild(b);
   });
 }
