@@ -92,6 +92,11 @@ input[type=text]{border:1px solid var(--line);background:var(--card);color:var(-
 .scene{width:min(100%,460px);height:auto;display:block;margin:0 auto;overflow:visible}
 body[data-v="birds"] #kid,body[data-v="kid"] #birds{display:none}
 .modes{margin:0 0 14px}
+.stage:fullscreen{background:radial-gradient(900px 520px at 50% 0,color-mix(in srgb,var(--b1) 24%,transparent),transparent),var(--bg);border-radius:0;border:0;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;overflow:auto;padding:12px 24px;box-sizing:border-box}
+.stage:fullscreen>:first-child{margin-top:auto}.stage:fullscreen>:last-child{margin-bottom:auto}
+.stage:fullscreen>*{max-width:900px;width:100%}
+.stage:fullscreen .kid,.stage:fullscreen .scene{width:max(260px,min(96%,calc((100vh - 470px)*1.385)))}
+.stage:fullscreen .note,.stage:fullscreen .mute,.stage:fullscreen #sens{display:none}
 .pole rect{fill:#8a6a5a}
 .wire{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;opacity:.7}
 .wire.w2{stroke-width:1.6;opacity:.45}
@@ -128,10 +133,11 @@ body[data-v="birds"] #kid,body[data-v="kid"] #birds{display:none}
   <a class="back" href="/">← Back</a>
   <h1 style="margin-top:14px">Shh! Don’t Wake Them Up!</h1>
   <p class="sub" id="sub">Keep the class quiet. If it gets too loud, the sleeping child will wake up.</p>
-  <div class="chips modes" id="modeRow" role="group" aria-label="Game version"><span>Version:</span>
-    <button type="button" data-mode="kid" class="on">🛏️ Sleeping child</button><button type="button" data-mode="birds">🦉 Owls on a wire</button></div>
 
-  <section class="panel stage">
+
+  <section class="panel stage" id="stage">
+  <div class="chips modes" style="justify-content:center;margin-top:0" id="modeRow" role="group" aria-label="Game version"><span>Version:</span>
+    <button type="button" data-mode="kid" class="on">🛏️ Sleeping child</button><button type="button" data-mode="birds">🦉 Owls on a wire</button></div>
     <svg class="kid sleep" id="kid" viewBox="0 0 360 260" role="img" aria-label="A child sleeping in bed">
       <defs>
         <linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc14d"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient>
@@ -186,6 +192,7 @@ body[data-v="birds"] #kid,body[data-v="kid"] #birds{display:none}
     <div class="row" style="justify-content:center">
       <button class="btn" id="start">Turn on microphone</button>
       <button class="btn alt" id="reset">Put back to sleep</button>
+      <button class="btn alt" id="fs" type="button">⛶ Full screen</button>
     </div>
 
     <div class="chips" style="justify-content:center"><span>Quiet mission:</span>
@@ -316,6 +323,11 @@ function setMode(m){
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 buildBirds();
+const stageEl=$('stage');
+const fsReq=stageEl.requestFullscreen||stageEl.webkitRequestFullscreen,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+if(!fsReq)$('fs').style.display='none';
+$('fs').onclick=()=>{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{try{const r=fsReq.call(stageEl);if(r&&r.catch)r.catch(()=>{})}catch(e){}}};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{$('fs').textContent=fsOn()?'✕ Exit full screen':'⛶ Full screen'}));
 $('start').onclick=()=>{if(!micOn)startMic()};
 $('reset').onclick=()=>{
   pat=100;quiet=0;over=false;wasDeep=false;
