@@ -129,7 +129,7 @@ body[data-v="birds"] #kid,body[data-v="kid"] #birds{display:none}
   <h1 style="margin-top:14px">Shh! Don’t Wake Them Up!</h1>
   <p class="sub" id="sub">Keep the class quiet. If it gets too loud, the sleeping child will wake up.</p>
   <div class="chips modes" id="modeRow" role="group" aria-label="Game version"><span>Version:</span>
-    <button type="button" data-mode="kid" class="on">🛏️ Sleeping child</button><button type="button" data-mode="birds">🐦 Birds on a wire</button></div>
+    <button type="button" data-mode="kid" class="on">🛏️ Sleeping child</button><button type="button" data-mode="birds">🦉 Owls on a wire</button></div>
 
   <section class="panel stage">
     <svg class="kid sleep" id="kid" viewBox="0 0 360 260" role="img" aria-label="A child sleeping in bed">
@@ -166,7 +166,7 @@ body[data-v="birds"] #kid,body[data-v="kid"] #birds{display:none}
       <g class="dp" fill="#ffe28a"><g transform="translate(82 80)"><path class="tw" d="M0-9L2-2L9 0L2 2L0 9L-2 2L-9 0L-2-2Z"/></g><g transform="translate(284 60)"><path class="tw" style="animation-delay:.5s" d="M0-9L2-2L9 0L2 2L0 9L-2 2L-9 0L-2-2Z"/></g><g transform="translate(300 130)"><path class="tw" style="animation-delay:.9s" d="M0-7L1.6-1.6L7 0L1.6 1.6L0 7L-1.6 1.6L-7 0L-1.6-1.6Z"/></g></g>
     </svg>
 
-    <svg class="scene bs sleep" id="birds" viewBox="0 0 360 260" role="img" aria-label="Four birds sitting on a power line">
+    <svg class="scene bs sleep" id="birds" viewBox="0 0 360 260" role="img" aria-label="Four owls sitting on a power line">
       <ellipse cx="180" cy="250" rx="160" ry="8" fill="#000" opacity=".1"/>
       <g fill="#fff" opacity=".55"><ellipse cx="74" cy="40" rx="30" ry="11"/><ellipse cx="96" cy="33" rx="20" ry="10"/><ellipse cx="270" cy="54" rx="34" ry="12"/><ellipse cx="296" cy="46" rx="20" ry="10"/></g>
       <g class="pole"><rect x="15" y="84" width="14" height="166" rx="3"/><rect x="2" y="90" width="40" height="7" rx="3"/><rect x="6" y="111" width="32" height="6" rx="3"/>
@@ -262,23 +262,27 @@ function loop(now){
 
 /* ---------- versi burung: 4 burung di kabel, tiap burung punya tahap sendiri ---------- */
 const BIRDS=[
-  {x:76, c:'#4da3ff',b:'#d4eaff',f:1, dx:-150,dy:-190},
-  {x:138,c:'#ff7a59',b:'#ffddd0',f:1, dx:-70, dy:-205},
-  {x:206,c:'#ffc14d',b:'#fff2cc',f:-1,dx:80,  dy:-195},
-  {x:270,c:'#3fd0b4',b:'#d5f8ef',f:-1,dx:160, dy:-175}];
+  {x:76, c:'#b08a78',w:'#80594a',b:'#f6e8dc',f:1,dx:-150,dy:-190},
+  {x:138,c:'#94a8d6',w:'#6479ad',b:'#e9eefa',f:1,dx:-70, dy:-205},
+  {x:206,c:'#efb06a',w:'#c07f32',b:'#fff0d8',f:1,dx:80,  dy:-195},
+  {x:270,c:'#b69af0',w:'#8c68d0',b:'#efe8fd',f:1,dx:160, dy:-175}];
 const TH=[75,50,25,.5];            // burung ke-i pergi saat ketenangan turun di bawah angka ini
 let gone=[false,false,false,false];  // dan kembali saat ketenangan naik 10 poin di atasnya
 const wireY=x=>{const t=(x-22)/316;return 96+108*t*(1-t)};
 function buildBirds(){
   $('birdg').innerHTML=BIRDS.map((b,i)=>`<g class="bird" id="bird${i}" transform="translate(${b.x} ${wireY(b.x).toFixed(1)})" style="--dx:${b.dx}px;--dy:${b.dy}px"><g class="fly" style="transition-delay:${i*50}ms"><g class="bi" style="animation-delay:${(-i*.9).toFixed(1)}s"><g transform="scale(${b.f} 1)">
-    <path d="M-3-5V0M4-5V0" stroke="#7a5a3a" stroke-width="2.4" stroke-linecap="round"/>
-    <path class="tl" d="M-11-17L-31-9L-28-21Z" fill="${b.c}"/>
-    <ellipse cx="0" cy="-17" rx="16" ry="13" fill="${b.c}"/><ellipse cx="3" cy="-12" rx="10" ry="7.5" fill="${b.b}"/>
-    <ellipse class="wing" cx="-4" cy="-18" rx="10" ry="6" fill="#000" fill-opacity=".2"/>
-    <circle cx="11" cy="-29" r="9" fill="${b.c}"/><path d="M6-36q-4-8 3-8q0 4 3 6z" fill="${b.c}"/>
-    <path d="M19-30L28-27L19-24.5Z" fill="#ffb02e"/><ellipse cx="9" cy="-26" rx="3" ry="2" fill="#ff8fa3" opacity=".6"/>
-    <circle class="eye" cx="14" cy="-31" r="2.3" fill="#2b2140"/><circle cx="14.8" cy="-31.8" r=".8" fill="#fff"/>
-  </g></g><text class="nt" x="-4" y="-50" font-size="16" style="animation-delay:${(i*.35).toFixed(2)}s">♪</text></g></g>`).join('');
+    <ellipse cx="-6" cy="-1.5" rx="4.5" ry="2.6" fill="#ffb02e"/><ellipse cx="6" cy="-1.5" rx="4.5" ry="2.6" fill="#ffb02e"/>
+    <path d="M-13-36L-10-47L-3-40Z" fill="${b.c}"/><path d="M13-36L10-47L3-40Z" fill="${b.c}"/>
+    <ellipse cx="0" cy="-21" rx="19" ry="21" fill="${b.c}"/>
+    <ellipse cx="0" cy="-11" rx="11" ry="9.5" fill="${b.b}"/>
+    <ellipse class="wing" cx="-18" cy="-16" rx="6.5" ry="11" fill="${b.w}" transform="rotate(10 -18 -16)"/>
+    <ellipse class="wing" cx="18" cy="-16" rx="6.5" ry="11" fill="${b.w}" transform="rotate(-10 18 -16)"/>
+    <circle cx="-7.5" cy="-27" r="6.6" fill="#fff"/><circle cx="7.5" cy="-27" r="6.6" fill="#fff"/>
+    <circle class="eye" cx="-7" cy="-26.5" r="3.6" fill="#2b2140"/><circle class="eye" cx="7" cy="-26.5" r="3.6" fill="#2b2140"/>
+    <circle cx="-5.8" cy="-28" r="1.2" fill="#fff"/><circle cx="8.2" cy="-28" r="1.2" fill="#fff"/>
+    <path d="M-2.4-20.5L2.4-20.5L0-16.5Z" fill="#ffb02e"/>
+    <ellipse cx="-13" cy="-19" rx="3.4" ry="2.2" fill="#ff8fa3" opacity=".65"/><ellipse cx="13" cy="-19" rx="3.4" ry="2.2" fill="#ff8fa3" opacity=".65"/>
+  </g></g><text class="nt" x="-4" y="-56" font-size="16" style="animation-delay:${(i*.35).toFixed(2)}s">♪</text></g></g>`).join('');
 }
 function bounceWire(){const w=$('wires');w.classList.remove('bnc');void w.getBBox();w.classList.add('bnc')}
 function leaveBird(i){gone[i]=true;const e=$('bird'+i);e.classList.remove('ret');e.classList.add('gone');bounceWire()}
@@ -290,17 +294,17 @@ function birdLogic(){
     else if(gone[i]&&pat>=TH[i]+10)returnBird(i);
   }
   const g=gone.filter(Boolean).length;
-  if(g===4){if(was<4)wakeSound();set('awake','All the birds flew away! Stay quiet to call them back.');wasDeep=false}
-  else if(g>0){set('stir',g+(g>1?' birds':' bird')+' flew away… quieter, please, and they will come back!');wasDeep=false}
-  else if(quiet>=goal){set('deep','Mission complete! All 4 birds are singing happily.');if(!wasDeep){wasDeep=true;burst()}}
-  else{set('sleep','Shh… the 4 birds are resting on the wire.');wasDeep=false}
+  if(g===4){if(was<4)wakeSound();set('awake','All the owls flew away! Stay quiet to call them back.');wasDeep=false}
+  else if(g>0){set('stir',g+(g>1?' owls':' owl')+' flew away… quieter, please, and they will come back!');wasDeep=false}
+  else if(quiet>=goal){set('deep','Mission complete! All 4 owls are hooting happily.');if(!wasDeep){wasDeep=true;burst()}}
+  else{set('sleep','Shh… the 4 owls are resting on the wire.');wasDeep=false}
 }
 function applyMode(){
   document.body.dataset.v=mode;const b=mode==='birds';
   document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===mode));
-  $('sub').textContent=b?'Keep the class quiet. If it gets too loud, the birds on the wire will fly away one by one.':'Keep the class quiet. If it gets too loud, the sleeping child will wake up.';
-  $('lbl2').textContent=b?'Birds’ calm level':'Sleep depth';
-  $('reset').textContent=b?'Call the birds back':'Put back to sleep';
+  $('sub').textContent=b?'Keep the class quiet. If it gets too loud, the owls on the wire will fly away one by one.':'Keep the class quiet. If it gets too loud, the sleeping child will wake up.';
+  $('lbl2').textContent=b?'Owls’ calm level':'Sleep depth';
+  $('reset').textContent=b?'Call the owls back':'Put back to sleep';
   $('nameWrap').style.display=b?'none':'';
 }
 function setMode(m){
@@ -308,14 +312,14 @@ function setMode(m){
   pat=100;quiet=0;over=false;wasDeep=false;gone=[false,false,false,false];
   document.querySelectorAll('.bird').forEach(e=>e.classList.remove('gone','ret'));
   applyMode();
-  set('sleep',m==='birds'?'Shh… the 4 birds are resting on the wire.':'Shh… '+nama()+' is sound asleep.'+(micOn?'':' Press the microphone button to start.'));
+  set('sleep',m==='birds'?'Shh… the 4 owls are resting on the wire.':'Shh… '+nama()+' is sound asleep.'+(micOn?'':' Press the microphone button to start.'));
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 buildBirds();
 $('start').onclick=()=>{if(!micOn)startMic()};
 $('reset').onclick=()=>{
   pat=100;quiet=0;over=false;wasDeep=false;
-  if(mode==='birds'){for(let i=0;i<4;i++)if(gone[i])returnBird(i);set('sleep','Shh… the birds are back on the wire.')}
+  if(mode==='birds'){for(let i=0;i<4;i++)if(gone[i])returnBird(i);set('sleep','Shh… the owls are back on the wire.')}
   else set('sleep','Shh… '+nama()+' is asleep again.');
 };
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{goal=+b.dataset.g;wasDeep=false;document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b))});
