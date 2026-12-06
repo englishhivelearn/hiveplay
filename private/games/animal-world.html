@@ -76,6 +76,16 @@ label.btn{display:inline-block;cursor:pointer}
 @keyframes awrise{to{transform:translateY(-120vh);opacity:.2}}
 @media (max-width:640px){.aw-mb{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.aw-cloud,.aw-rays,.aw-weed,.aw-star{animation:none}}
+.aw-pb{padding:18px 22px 22px;text-align:center}
+.aw-qr{display:inline-block;background:#fff;padding:12px;border-radius:18px;border:1px solid var(--line);line-height:0;min-width:200px;min-height:200px}
+.aw-qr svg{width:min(260px,62vw);height:auto;display:block}
+.aw-steps{margin:14px auto 0;padding:0 0 0 22px;text-align:left;max-width:380px;color:var(--ink);font-size:16px;line-height:1.5}
+.aw-link{display:flex;gap:8px;margin:14px auto 0;max-width:420px}
+.aw-link input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:8px 12px;font:600 14px Nunito,sans-serif}
+.aw-ph-stat{min-height:1.6em;margin:14px 0 0;font-family:Fredoka,sans-serif;font-size:19px;color:var(--ink)}
+.aw-ph-stat.err{color:#e0405a}.aw-ph-stat.ok{color:#12906a}
+.aw-ph-warn{margin:12px auto 0;max-width:420px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--b3) 35%,var(--card));border:1px solid var(--b3);font-size:15px}
+#phoneBtn.live{box-shadow:0 0 0 3px color-mix(in srgb,#2fd4a0 55%,transparent)}
 </style></head>
 <body>
 <div class="top"><a class="back" href="/">← Back</a></div>
@@ -91,6 +101,7 @@ label.btn{display:inline-block;cursor:pointer}
 <div class="aw-ctl rise" style="--i:3">
   <label class="btn" for="file">Add photos</label><input id="file" type="file" accept="image/*" multiple hidden>
   <label class="btn alt" for="cam">Take a photo</label><input id="cam" type="file" accept="image/*" capture="environment" hidden>
+  <button class="btn alt" id="phoneBtn" type="button">📱 Send from phone</button>
   <button class="btn alt" id="full" hidden>Fullscreen</button>
   <button class="btn alt" id="clear">Clear all</button>
 </div>
@@ -111,6 +122,7 @@ label.btn{display:inline-block;cursor:pointer}
 </main>
 <div id="modalRoot"></div>
 <script src="/art.js"></script>
+<script src="/qrcode.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -397,6 +409,83 @@ async function addFiles(files) {
   const msg = [added ? 'Added ' + added + (added === 1 ? ' animal.' : ' animals.') + ' Tap one to hear its name.' : '', ...problems, ...warns].filter(Boolean).join(' ');
   say(msg, problems.length && !added ? 'err' : added ? 'ok' : '');
 }
+
+/* ---------- kirim foto dari HP lewat kode QR ---------- */
+const PH = { code: '', url: '', seq: 0, got: 0, on: false, timer: 0, chain: Promise.resolve(), msg: '', kind: '' };
+const phLive = () => { const b = $('phoneBtn'); b.classList.toggle('live', PH.on); b.textContent = PH.on ? '📱 Phone connected' + (PH.got ? ' · ' + PH.got : '') : '📱 Send from phone'; };
+function phSay(t, k) { PH.msg = t; PH.kind = k || ''; const e = document.getElementById('phStat'); if (e) { e.textContent = t; e.className = 'aw-ph-stat ' + (k || ''); } }
+function phStop(remote) {
+  clearTimeout(PH.timer); PH.timer = 0;
+  if (remote && PH.code) fetch('/api/photo-link/' + PH.code, { method: 'DELETE' }).catch(() => {});
+  PH.on = false; PH.code = ''; PH.url = ''; PH.seq = 0; PH.got = 0; phLive();
+}
+async function phStart() {
+  phStop(true); phSay('Getting a code…');
+  try {
+    const r = await fetch('/api/photo-link', { method: 'POST' });
+    if (r.status === 401) { phSay('Please sign in again, then press New code.', 'err'); return false; }
+    if (!r.ok) { phSay('The server is busy. Try again in a minute.', 'err'); return false; }
+    const j = await r.json();
+    PH.code = j.code; PH.url = location.origin + '/send-photo.html?c=' + j.code; PH.on = true; PH.seq = 0; PH.got = 0;
+    phLive(); phPoll(); return true;
+  } catch (e) { phSay('No connection to the server.', 'err'); return false; }
+}
+async function phPoll() {
+  if (!PH.on) return;
+  const code = PH.code;
+  try {
+    const r = await fetch('/api/photo-link/' + code + '?after=' + PH.seq, { cache: 'no-store' });
+    if (code !== PH.code) return;
+    if (r.status === 404) { phStop(false); phSay('This code has expired. Press New code.', 'err'); return; }
+    if (r.status === 401) { phStop(false); phSay('Your session ended. Please sign in again.', 'err'); return; }
+    if (!r.ok) throw new Error('http');
+    const j = await r.json();
+    for (const p of j.photos || []) {
+      if (p.seq <= PH.seq) continue;
+      PH.seq = p.seq; PH.got++;
+      const blob = await (await fetch('data:' + p.type + ';base64,' + p.data)).blob();
+      const f = new File([blob], 'photo-' + p.seq + (p.type === 'image/png' ? '.png' : p.type === 'image/webp' ? '.webp' : '.jpg'), { type: p.type });
+      PH.chain = PH.chain.then(() => addFiles([f])).catch(() => {});
+      phSay('Received ' + PH.got + (PH.got === 1 ? ' photo' : ' photos') + ' from the phone.', 'ok'); phLive();
+    }
+    if (!(j.photos || []).length && PH.got === 0) phSay('Waiting for the first photo…');
+  } catch (e) { phSay('Connection lost. Trying again…', 'err'); }
+  if (PH.on && code === PH.code) PH.timer = setTimeout(phPoll, document.hidden ? 4000 : 1500);
+}
+function phClose() { const ov = document.getElementById('phOv'); if (ov) ov.remove(); document.removeEventListener('keydown', phKey); }
+function phKey(e) { if (e.key === 'Escape') phClose(); }
+function phQR() {
+  const box = document.getElementById('phQR'), link = document.getElementById('phLink');
+  if (!box) return;
+  if (!PH.on) { box.innerHTML = ''; link.value = ''; return; }
+  try { const q = qrcode(0, 'M'); q.addData(PH.url); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }
+  catch (e) { box.textContent = 'The QR code could not be drawn. Use the link below.'; box.style.lineHeight = '1.4'; }
+  link.value = PH.url;
+}
+async function openPhone() {
+  phClose();
+  const local = /^(localhost|127\.|0\.0\.0\.0|\[?::1\]?$)/.test(location.hostname);
+  const ov = document.createElement('div'); ov.className = 'aw-ov'; ov.id = 'phOv';
+  ov.innerHTML = '<div class="aw-modal" role="dialog" aria-modal="true" aria-label="Send photos from your phone"><div class="aw-mh"><h2>Send photos from your phone</h2><button class="aw-x" aria-label="Close" id="phX">×</button></div>' +
+    '<div class="aw-pb"><div class="aw-qr" id="phQR" aria-label="QR code"></div>' +
+    '<ol class="aw-steps"><li>Open the camera on your phone and point it at this code.</li><li>Tap the link that appears, then take a photo of each drawing.</li><li>The animals show up here by themselves.</li></ol>' +
+    '<div class="aw-link"><input id="phLink" readonly aria-label="Link for the phone"><button class="btn sm alt" id="phCopy" type="button">Copy link</button></div>' +
+    (local ? '<div class="aw-ph-warn">You opened this page as “' + location.hostname + '”. A phone cannot reach that address. Open the site with your network address or its real web address instead.</div>' : '') +
+    '<div class="aw-ph-stat" id="phStat" aria-live="polite"></div>' +
+    '<div class="aw-act" style="justify-content:center;margin-top:14px"><button class="btn sm alt" id="phNew" type="button">New code</button><button class="btn sm danger" id="phOff" type="button">Stop receiving</button><button class="btn sm" id="phDone" type="button">Done</button></div></div></div>';
+  $('modalRoot').appendChild(ov);
+  ov.addEventListener('click', (e) => { if (e.target === ov) phClose(); });
+  document.addEventListener('keydown', phKey);
+  $('phX').onclick = $('phDone').onclick = phClose;
+  $('phCopy').onclick = async () => { const i = $('phLink'); try { await navigator.clipboard.writeText(i.value); phSay('Link copied.', 'ok'); } catch (e) { i.select(); phSay('Press Ctrl+C to copy the link.'); } };
+  $('phNew').onclick = async () => { await phStart(); phQR(); };
+  $('phOff').onclick = () => { phStop(true); phQR(); phSay('Stopped. Press New code to start again.'); };
+  if (!PH.on) await phStart();
+  phQR(); if (PH.msg) phSay(PH.msg, PH.kind); else phSay(PH.on ? 'Waiting for the first photo…' : '');
+  $('phDone').focus();
+}
+$('phoneBtn').onclick = openPhone;
+addEventListener('pagehide', () => { if (PH.on && PH.code) try { navigator.sendBeacon && fetch('/api/photo-link/' + PH.code, { method: 'DELETE', keepalive: true }); } catch (e) {} });
 
 /* ---------- pengubah (editor) ---------- */
 function openEditor(a) {
